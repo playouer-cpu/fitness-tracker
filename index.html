@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>KILN — Daily Nutrition & Condo Movement</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #ECEAE4;
+      --bg-app: #F7F6F2;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFECE6;
+      --bg-group-head: #FAF9F6;
+      --bg-nav: rgba(247, 246, 242, 0.92);
+      --text-primary: #181816;
+      --text-secondary: #6E6D68;
+      --text-muted: #A3A19A;
+      --border-hairline: #E4E2DC;
+      --accent-forest: #2E4A3E;
+      --accent-forest-soft: rgba(46, 74, 62, 0.08);
+      --accent-clay: #C86D51;
+      --accent-ochre: #C99A49;
+      --accent-slate: #4A5D6E;
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    html.dark-theme {
+      --bg-canvas: #0B0B0A;
+      --bg-app: #141413;
+      --bg-surface: #1D1D1B;
+      --bg-subtle: #272724;
+      --bg-group-head: #191917;
+      --bg-nav: rgba(20, 20, 19, 0.92);
+      --text-primary: #F2F0E8;
+      --text-secondary: #A6A49D;
+      --text-muted: #6E6D68;
+      --border-hairline: #2E2E2B;
+      --accent-forest: #578F77;
+      --accent-forest-soft: rgba(87, 143, 119, 0.14);
+      --accent-clay: #D97E63;
+      --accent-ochre: #D9AC5B;
+      --accent-slate: #6D879E;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'DM Sans', 'IBM Plex Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 16px 0 32px;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .sim-bar {
+      width: 100%;
+      max-width: 780px;
+      margin-bottom: 14px;
+      padding: 8px 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .sim-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sim-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-app);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .sim-pill.active {
+      background: var(--text-primary);
+      color: var(--bg-app);
+      border-color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .phone-frame {
+      width: 393px;
+      height: 852px;
+      background-color: var(--bg-app);
+      border-radius: 48px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.14), 0 0 0 1px var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: width 0.25s ease, height 0.25s ease, border-radius 0.25s ease, background-color 0.25s ease;
+      transform-origin: top center;
+    }
+
+    .phone-frame.s24-ultra {
+      width: 412px;
+      height: 915px;
+      border-radius: 10px;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 0;
+        background-color: var(--bg-app);
+      }
+      .sim-bar {
+        display: none !important;
+      }
+      .phone-frame,
+      .phone-frame.s24-ultra {
+        width: 100%;
+        max-width: 100%;
+        height: 100vh;
+        min-height: 100vh;
+        border-radius: 0;
+        box-shadow: none;
+      }
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    /* Google Sign-In Overlay Screen */
+    .auth-overlay {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-app);
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 42px 28px 34px;
+      transition: opacity 0.25s ease;
+    }
+
+    .auth-overlay.hidden {
+      display: none;
+    }
+
+    .google-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .google-btn:hover {
+      border-color: var(--text-secondary);
+    }
+
+    .google-btn:active {
+      transform: scale(0.98);
+    }
+
+    .account-chip {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--text-primary);
+      transition: border-color 0.15s ease;
+    }
+
+    .account-chip:hover {
+      border-color: var(--text-primary);
+    }
+
+    .avatar-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent-forest);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .topbar {
+      padding: 24px 24px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: relative;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .date-eyebrow {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .page-title {
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .hamburger-popover {
+      position: absolute;
+      top: 66px;
+      right: 24px;
+      width: 245px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+      z-index: 40;
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .hamburger-popover.open {
+      display: flex;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .theme-chip {
+      padding: 7px 4px;
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      background: var(--bg-app);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .theme-chip.active {
+      background: var(--text-primary);
+      color: var(--bg-app);
+      border-color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      padding: 0 24px 16px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .day-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 0;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+    }
+
+    .day-pill .dow {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .day-pill .dom {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .day-pill.active .dow {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .day-pill.active .dom {
+      background-color: var(--text-primary);
+      color: var(--bg-app);
+    }
+
+    .day-pill .dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background-color: var(--accent-forest);
+      margin-top: 4px;
+      opacity: 0.7;
+    }
+
+    .day-pill.empty .dot {
+      background-color: transparent;
+    }
+
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 24px 104px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: none;
+    }
+    .content::-webkit-scrollbar {
+      display: none;
+    }
+
+    .view-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .view-section.hidden {
+      display: none;
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .status-tag {
+      font-size: 11px;
+      color: var(--accent-forest);
+      background: var(--accent-forest-soft);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-weight: 500;
+    }
+
+    .energy-hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 14px;
+    }
+
+    .energy-main-num {
+      font-size: 40px;
+      font-weight: 400;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .energy-unit {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-left: 4px;
+    }
+
+    .energy-equation {
+      display: flex;
+      gap: 14px;
+      text-align: right;
+    }
+
+    .eq-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .eq-label {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .eq-val {
+      font-size: 13px;
+      color: var(--text-primary);
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .meter-track {
+      height: 6px;
+      background-color: var(--bg-subtle);
+      border-radius: 3px;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 18px;
+    }
+
+    .meter-fill {
+      background-color: var(--text-primary);
+      width: 68%;
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .macro-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .macro-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .macro-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .indicator-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    .dot-protein { background-color: var(--accent-forest); }
+    .dot-carbs { background-color: var(--accent-ochre); }
+    .dot-fat { background-color: var(--accent-clay); }
+
+    .macro-numbers {
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .macro-numbers span {
+      color: var(--text-muted);
+      font-weight: 400;
+      font-size: 11px;
+    }
+
+    .mini-bar {
+      height: 3px;
+      background: var(--bg-subtle);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .mini-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .compact-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 120px;
+    }
+
+    .compact-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .compact-value {
+      font-size: 21px;
+      font-weight: 400;
+      letter-spacing: -0.03em;
+      margin: 8px 0 4px;
+    }
+
+    .compact-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .water-steps {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      margin-top: 10px;
+    }
+
+    .water-pip {
+      height: 11px;
+      border-radius: 2px;
+      background: var(--bg-subtle);
+      transition: background 0.2s ease;
+    }
+
+    .water-pip.filled {
+      background: var(--accent-slate);
+    }
+
+    .subtle-btn {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .section-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-top: 2px;
+    }
+
+    .filter-tabs {
+      display: flex;
+      gap: 12px;
+    }
+
+    .filter-tab {
+      font-size: 12px;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding-bottom: 2px;
+      font-family: inherit;
+    }
+
+    .filter-tab.active {
+      color: var(--text-primary);
+      font-weight: 500;
+      border-bottom: 1.5px solid var(--text-primary);
+    }
+
+    .log-list {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .log-group-header {
+      padding: 12px 16px;
+      background: var(--bg-group-head);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .log-group-title {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .time-badge {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .log-group-total {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .log-item {
+      padding: 13px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-hairline);
+      gap: 10px;
+    }
+
+    .log-item:last-child {
+      border-bottom: none;
+    }
+
+    .item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .item-name {
+      font-size: 13.5px;
+      color: var(--text-primary);
+      font-weight: 400;
+    }
+
+    .item-meta {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .item-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .item-kcal {
+      font-size: 13px;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .del-entry-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 2px 4px;
+    }
+
+    .del-entry-btn:hover {
+      color: var(--accent-clay);
+    }
+
+    .workout-row {
+      background-color: var(--accent-forest-soft);
+    }
+
+    .workout-tag {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 1px;
+      background: var(--accent-forest);
+      margin-right: 6px;
+    }
+
+    .clean-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-app);
+      font-family: inherit;
+      font-size: 13px;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .days-grid-7 {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .day-toggle-btn {
+      padding: 8px 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-app);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .day-toggle-btn.selected {
+      background: var(--text-primary);
+      color: var(--bg-app);
+      border-color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .cal-cell {
+      padding: 8px 0;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-app);
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cal-cell.active {
+      background: var(--text-primary);
+      color: var(--bg-app);
+      border-color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .cal-dots {
+      display: flex;
+      gap: 3px;
+      height: 4px;
+    }
+
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 78px;
+      background: var(--bg-nav);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border-hairline);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 0 12px 12px;
+      z-index: 20;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 10px;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: inherit;
+    }
+
+    .nav-item.active {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .nav-item svg {
+      width: 20px;
+      height: 20px;
+      stroke-width: 1.5;
+    }
+
+    .fab-add {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: var(--text-primary);
+      color: var(--bg-app);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      cursor: pointer;
+    }
+
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(24, 24, 22, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      display: flex;
+      align-items: flex-end;
+      z-index: 50;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bottom-sheet {
+      width: 100%;
+      background: var(--bg-surface);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 24px 32px;
+      transform: translateY(100%);
+      transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+      max-height: 88%;
+      overflow-y: auto;
+    }
+
+    .sheet-backdrop.open .bottom-sheet {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 36px;
+      height: 4px;
+      background: var(--border-hairline);
+      border-radius: 2px;
+      margin: 0 auto 14px;
+    }
+
+    .sheet-title {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .type-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .type-option {
+      padding: 9px 6px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: transparent;
+      font-size: 11.5px;
+      font-family: inherit;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .type-option.selected {
+      border-color: var(--text-primary);
+      color: var(--text-primary);
+      background: var(--bg-app);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Desktop Device Viewport Switcher (iPhone 17 Air vs Galaxy S24 Ultra) -->
+  <div class="sim-bar">
+    <div class="sim-group">
+      <span style="color:var(--text-secondary)">Viewport Scale:</span>
+      <button class="sim-pill active" id="btn-frame-iphone" onclick="setViewportDevice('iphone')">iPhone 17 Air (393×852)</button>
+      <button class="sim-pill" id="btn-frame-s24u" onclick="setViewportDevice('s24u')">Galaxy S24 Ultra (412×915)</button>
+    </div>
+    <div class="sim-group">
+      <button class="sim-pill" onclick="setFrameZoom(0.88)">88%</button>
+      <button class="sim-pill active" onclick="setFrameZoom(1)">100%</button>
+      <a href="monitor.html" target="_blank" class="sim-pill" style="color:var(--accent-forest);font-weight:500;">Open Server Monitor ↗</a>
+    </div>
+  </div>
+
+  <div class="phone-frame" id="phone-frame">
+
+    <!-- GOOGLE SIGN-IN OVERLAY SCREEN -->
+    <div class="auth-overlay hidden" id="auth-overlay">
+      <div>
+        <span class="date-eyebrow">KILN · Condo Fitness & Nutrition</span>
+        <h1 style="font-size:28px;font-weight:500;letter-spacing:-0.03em;margin-top:6px;line-height:1.15;">
+          Daily Ledger &<br/>Movement System
+        </h1>
+        <p style="font-size:13px;color:var(--text-secondary);margin-top:10px;line-height:1.5;">
+          เข้าสู่ระบบด้วยบัญชี <strong>Google (Gmail)</strong> เพื่อซิงค์ตารางแคลอรี ตารางฟิตเนสคอนโด ปฏิทิน และอัปโหลดรูปอาหารแยกโฟลเดอร์เข้า Google Drive อัตโนมัติ
+        </p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <span class="section-label">Choose Google Account (Quick Sign-In)</span>
+
+        <button type="button" class="account-chip" onclick="signInWithGoogleAccount('boss.condo@gmail.com', 'Boss')">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span class="avatar-circle">B</span>
+            <div>
+              <div style="font-size:13.5px;font-weight:500;">Boss</div>
+              <div class="mono" style="font-size:11px;color:var(--text-secondary);">boss.condo@gmail.com</div>
+            </div>
+          </div>
+          <span class="status-tag">Male · 1,900 kcal</span>
+        </button>
+
+        <button type="button" class="account-chip" onclick="signInWithGoogleAccount('fan.condo@gmail.com', 'Fan')">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span class="avatar-circle" style="background:var(--accent-clay);">F</span>
+            <div>
+              <div style="font-size:13.5px;font-weight:500;">Fan</div>
+              <div class="mono" style="font-size:11px;color:var(--text-secondary);">fan.condo@gmail.com</div>
+            </div>
+          </div>
+          <span class="status-tag">Female · 1,550 kcal</span>
+        </button>
+
+        <div style="padding-top:10px;border-top:1px solid var(--border-hairline);display:flex;flex-direction:column;gap:8px;">
+          <span class="section-label">Or Sign in with another Gmail</span>
+          <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:6px;">
+            <input type="text" id="auth-custom-name" class="clean-input" placeholder="ชื่อของคุณ" />
+            <input type="email" id="auth-custom-email" class="clean-input mono" placeholder="yourname@gmail.com" />
+          </div>
+          <button type="button" class="google-btn" onclick="signInCustomGoogle()">
+            <svg width="16" height="16" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+          <p id="auth-error-msg" style="font-size:11px;color:var(--accent-clay);text-align:center;min-height:14px;"></p>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-muted);">
+        <span>Realfit Smart Watch Ready</span>
+        <span>Google Drive Sync</span>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="topbar">
+      <div class="brand-meta">
+        <span class="date-eyebrow" id="header-eyebrow">Sunday · 29 Nov</span>
+        <h1 class="page-title" id="header-title">Daily Ledger</h1>
+      </div>
+
+      <!-- Top-Right 3-Lines Hamburger Button -->
+      <button class="icon-btn" id="hamburger-btn" aria-label="Menu & Display Mode" title="Menu">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
+
+      <!-- Hamburger Popover Menu -->
+      <div class="hamburger-popover" id="hamburger-popover">
+        <div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border-hairline);">
+          <span class="avatar-circle" id="menu-user-avatar" style="width:28px;height:28px;font-size:12px;">B</span>
+          <div style="min-width:0;flex:1;">
+            <div id="menu-user-name" style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Boss</div>
+            <div class="mono" id="menu-user-email" style="font-size:10px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">boss.condo@gmail.com</div>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span class="section-label">Display Mode</span>
+          <span class="mono" id="theme-status-text" style="font-size:10px;color:var(--accent-forest);">Adaptive</span>
+        </div>
+        <div class="theme-grid">
+          <button class="theme-chip" id="chip-light" onclick="setThemeMode('light')">Day</button>
+          <button class="theme-chip" id="chip-dark" onclick="setThemeMode('dark')">Night</button>
+          <button class="theme-chip active" id="chip-adaptive" onclick="setThemeMode('adaptive')">Auto</button>
+        </div>
+
+        <div style="border-top:1px solid var(--border-hairline);padding-top:10px;display:flex;flex-direction:column;gap:6px;">
+          <button class="subtle-btn" style="width:100%;text-align:left;padding:8px 10px;" onclick="closeHamburger(); switchView('profile');">
+            Profile & Body Targets →
+          </button>
+          <a href="monitor.html" target="_blank" class="subtle-btn" style="width:100%;text-align:left;padding:8px 10px;text-decoration:none;display:block;color:var(--accent-forest);">
+            Open Server & Drive Monitor →
+          </a>
+          <button class="subtle-btn" style="width:100%;text-align:left;padding:8px 10px;color:var(--accent-clay);" onclick="closeHamburger(); openGoogleSignInOverlay();">
+            Switch Google Account / Sign Out
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Week Strip -->
+    <nav class="week-strip" id="week-strip" aria-label="Week days"></nav>
+
+    <!-- Main Scrollable Area -->
+    <main class="content">
+
+      <!-- VIEW 1: LEDGER (HOME) -->
+      <div id="view-ledger" class="view-section">
+        <section class="card">
+          <div class="card-header">
+            <span class="section-label">Energy Balance</span>
+            <span class="status-tag" id="ledger-status-tag">On Target</span>
+          </div>
+
+          <div class="energy-hero">
+            <div>
+              <span class="energy-main-num mono" id="remaining-kcal">780</span>
+              <span class="energy-unit">kcal left</span>
+            </div>
+            <div class="energy-equation">
+              <div class="eq-item">
+                <span class="eq-label">Intake</span>
+                <span class="eq-val mono" id="intake-kcal">1,440</span>
+              </div>
+              <div class="eq-item">
+                <span class="eq-label">Realfit</span>
+                <span class="eq-val mono" id="burned-kcal">-320</span>
+              </div>
+              <div class="eq-item">
+                <span class="eq-label">Budget</span>
+                <span class="eq-val mono" id="budget-kcal">1,900</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="meter-track">
+            <div class="meter-fill" id="energy-bar" style="width: 60%;"></div>
+          </div>
+
+          <div class="macro-grid">
+            <div class="macro-col">
+              <div class="macro-head">
+                <span class="indicator-dot dot-protein"></span>
+                <span>Protein</span>
+              </div>
+              <div class="macro-numbers mono"><span id="pro-eaten" style="color:var(--text-primary);font-size:14px;font-weight:500;">112</span><span id="pro-target"> / 140g</span></div>
+              <div class="mini-bar">
+                <div class="mini-bar-fill" id="pro-bar" style="width: 80%; background: var(--accent-forest);"></div>
+              </div>
+            </div>
+
+            <div class="macro-col">
+              <div class="macro-head">
+                <span class="indicator-dot dot-carbs"></span>
+                <span>Carbs</span>
+              </div>
+              <div class="macro-numbers mono"><span id="carb-eaten" style="color:var(--text-primary);font-size:14px;font-weight:500;">138</span><span id="carb-target"> / 190g</span></div>
+              <div class="mini-bar">
+                <div class="mini-bar-fill" id="carb-bar" style="width: 72%; background: var(--accent-ochre);"></div>
+              </div>
+            </div>
+
+            <div class="macro-col">
+              <div class="macro-head">
+                <span class="indicator-dot dot-fat"></span>
+                <span>Fat</span>
+              </div>
+              <div class="macro-numbers mono"><span id="fat-eaten" style="color:var(--text-primary);font-size:14px;font-weight:500;">44</span><span id="fat-target"> / 60g</span></div>
+              <div class="mini-bar">
+                <div class="mini-bar-fill" id="fat-bar" style="width: 73%; background: var(--accent-clay);"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Hydration & Realfit Movement Split -->
+        <section class="split-grid">
+          <div class="compact-card">
+            <div class="compact-top">
+              <span class="section-label">Hydration</span>
+              <button class="subtle-btn mono" id="add-water-btn">+250ml</button>
+            </div>
+            <div>
+              <div class="compact-value mono"><span id="water-val">1.75</span><span style="font-size:12px;color:var(--text-secondary)"> / 2.5L</span></div>
+              <div class="water-steps" id="water-pips">
+                <div class="water-pip"></div>
+                <div class="water-pip"></div>
+                <div class="water-pip"></div>
+                <div class="water-pip"></div>
+                <div class="water-pip"></div>
+                <div class="water-pip"></div>
+                <div class="water-pip"></div>
+                <div class="water-pip"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="compact-card" onclick="switchView('training')" style="cursor:pointer;">
+            <div class="compact-top">
+              <span class="section-label">Realfit HR</span>
+              <span class="mono" id="realfit-zone-label" style="font-size:11px;color:var(--accent-forest);">115–135 bpm</span>
+            </div>
+            <div>
+              <div class="compact-value" id="today-focus-label">Condo Gym</div>
+              <div class="compact-sub mono" id="realfit-burn-sub">Zone 2 · -320 kcal</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Server-Side Food Photo Scanner Card -->
+        <section class="card" style="padding:15px 18px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+            <div style="min-width:0;">
+              <span class="section-label">Server AI Scan → Google Drive</span>
+              <p class="mono" id="drive-folder-hint" style="font-size:10.5px;color:var(--accent-forest);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">/KILN_Food_Ledger_Photos/</p>
+            </div>
+            <button class="subtle-btn" style="padding:8px 12px;background:var(--text-primary);color:var(--bg-app);border:none;flex-shrink:0;" onclick="openSheetWithMode('photo')">
+              Scan Photo
+            </button>
+          </div>
+        </section>
+
+        <!-- Dynamic Chronological Timeline -->
+        <div class="section-header-row">
+          <span class="section-label">Chronological Log</span>
+          <div class="filter-tabs">
+            <button class="filter-tab active" data-filter="all" onclick="setLogFilter('all')">All</button>
+            <button class="filter-tab" data-filter="nutrition" onclick="setLogFilter('nutrition')">Nutrition</button>
+            <button class="filter-tab" data-filter="training" onclick="setLogFilter('training')">Training</button>
+          </div>
+        </div>
+
+        <section class="log-list" id="log-container"></section>
+      </div>
+
+      <!-- VIEW 2: TRAINING -->
+      <div id="view-training" class="view-section hidden">
+        <section class="card">
+          <div class="card-header">
+            <span class="section-label">Today's Condo Session</span>
+            <span class="status-tag mono" id="train-hr-pill">Realfit Zone 2: 115–135 bpm</span>
+          </div>
+          <div id="training-checklist" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <span class="section-label" id="weekly-plan-label">Weekly Condo Schedule</span>
+            <button class="subtle-btn" onclick="switchView('profile')">Edit Gym Days</button>
+          </div>
+          <div id="weekly-plan-container" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </section>
+      </div>
+
+      <!-- VIEW 3: CALENDAR & GMAIL SYNC -->
+      <div id="view-calendar" class="view-section hidden">
+        <section class="card">
+          <div class="card-header">
+            <div>
+              <span class="section-label">Monthly Ledger · Nov 2026</span>
+              <p style="font-size:11px;color:var(--text-secondary);margin-top:2px;">ซิงค์กับบัญชี <span class="mono" id="cal-gmail-label">boss.condo@gmail.com</span></p>
+            </div>
+            <button class="subtle-btn" onclick="exportToGoogleCalendar()">Sync Gmail</button>
+          </div>
+
+          <div class="cal-grid" style="margin-bottom:6px;font-size:10px;color:var(--text-muted);">
+            <div>M</div><div>T</div><div>W</div><div>T</div><div>F</div><div>S</div><div>S</div>
+          </div>
+          <div class="cal-grid mono" id="cal-month-grid"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <span class="section-label" id="cal-selected-title">29 Nov · Logged Entries</span>
+            <button class="subtle-btn" onclick="exportToGoogleCalendar()">+ Google Calendar</button>
+          </div>
+          <div id="cal-day-entries" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </section>
+      </div>
+
+      <!-- VIEW 4: PROFILE & PERSONALIZED BODY TARGETS -->
+      <div id="view-profile" class="view-section hidden">
+        <section class="card" style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <span class="section-label">Google Account & Personal Targets</span>
+              <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">ข้อมูลชุดนี้ผูกกับบัญชี Gmail ของคุณและแยกโฟลเดอร์ Google Drive อัตโนมัติ</p>
+            </div>
+            <button class="subtle-btn" onclick="openGoogleSignInOverlay()">Switch Gmail</button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:8px;">
+            <div>
+              <label class="eq-label" style="display:block;margin-bottom:4px;">Name</label>
+              <input type="text" id="prof-name" class="clean-input" placeholder="ชื่อของคุณ" />
+            </div>
+            <div>
+              <label class="eq-label" style="display:block;margin-bottom:4px;">Signed-In Gmail</label>
+              <input type="email" id="prof-gmail" class="clean-input mono" readonly style="opacity:0.75;" />
+            </div>
+          </div>
+
+          <div>
+            <label class="eq-label" style="display:block;margin-bottom:6px;">Biological Sex (ปรับสูตร BMR & ตารางซ้อมเฉพาะบุคคล)</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <button type="button" id="gender-btn-male" class="type-option selected" onclick="selectGender('male')">Male (ผู้ชาย)</button>
+              <button type="button" id="gender-btn-female" class="type-option" onclick="selectGender('female')">Female (ผู้หญิง)</button>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <div>
+              <label class="eq-label" style="display:block;margin-bottom:4px;">Age</label>
+              <input type="number" id="prof-age" class="clean-input mono" placeholder="30" />
+            </div>
+            <div>
+              <label class="eq-label" style="display:block;margin-bottom:4px;">Weight (kg)</label>
+              <input type="number" step="0.1" id="prof-weight" class="clean-input mono" placeholder="75" />
+            </div>
+            <div>
+              <label class="eq-label" style="display:block;margin-bottom:4px;">Height (cm)</label>
+              <input type="number" id="prof-height" class="clean-input mono" placeholder="175" />
+            </div>
+          </div>
+
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <label class="eq-label">Condo Gym Days (เลือกวันเข้าฟิตเนสเอง)</label>
+              <span class="mono" id="prof-days-count" style="font-size:11px;color:var(--accent-forest);">4 days/wk</span>
+            </div>
+            <div class="days-grid-7" id="prof-days-grid"></div>
+          </div>
+
+          <div>
+            <label class="eq-label" style="display:block;margin-bottom:4px;">Target Objective</label>
+            <select id="prof-goal" class="clean-input">
+              <option value="-400">Lean Fat Loss (TDEE - 400 kcal)</option>
+              <option value="-300">Moderate Cut (TDEE - 300 kcal)</option>
+              <option value="-200">Body Recomposition (TDEE - 200 kcal)</option>
+              <option value="0">Maintenance Balance (TDEE)</option>
+              <option value="250">Lean Muscle Gain (TDEE + 250 kcal)</option>
+            </select>
+          </div>
+
+          <button type="button" class="primary-btn" onclick="saveProfileSettings()">Save & Sync to Google Profile</button>
+
+          <div style="padding-top:12px;border-top:1px solid var(--border-hairline);display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:12px;">
+            <div><span style="color:var(--text-secondary)">BMR:</span> <strong class="mono" id="calc-bmr">1,700</strong> kcal</div>
+            <div><span style="color:var(--text-secondary)">TDEE:</span> <strong class="mono" id="calc-tdee">2,300</strong> kcal</div>
+            <div><span style="color:var(--text-secondary)">Daily Budget:</span> <strong class="mono" id="calc-budget" style="color:var(--accent-forest);">1,900</strong> kcal</div>
+            <div><span style="color:var(--text-secondary)">Realfit Zone 2:</span> <strong class="mono" id="calc-hr">115–135</strong> bpm</div>
+          </div>
+        </section>
+      </div>
+
+    </main>
+
+    <!-- Bottom Bar -->
+    <nav class="bottom-nav" aria-label="Primary Navigation">
+      <button class="nav-item active" id="nav-ledger" onclick="switchView('ledger')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="9" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="5" rx="1"></rect>
+          <rect x="14" y="12" width="7" height="9" rx="1"></rect>
+          <rect x="3" y="16" width="7" height="5" rx="1"></rect>
+        </svg>
+        <span>Ledger</span>
+      </button>
+
+      <button class="nav-item" id="nav-training" onclick="switchView('training')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6.5 6.5 17.5 17.5"></path>
+          <path d="m21 21-1-1"></path>
+          <path d="m3 3 1 1"></path>
+          <path d="m18 22 4-4"></path>
+          <path d="m2 6 4-4"></path>
+          <path d="m3 10 7-7"></path>
+          <path d="m14 21 7-7"></path>
+        </svg>
+        <span>Training</span>
+      </button>
+
+      <button class="fab-add" id="open-sheet-btn" aria-label="Log entry">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+      </button>
+
+      <button class="nav-item" id="nav-calendar" onclick="switchView('calendar')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        <span>Calendar</span>
+      </button>
+
+      <button class="nav-item" id="nav-profile" onclick="switchView('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+          <circle cx="12" cy="7" r="4"></circle>
+        </svg>
+        <span>Profile</span>
+      </button>
+    </nav>
+
+    <!-- Bottom Sheet Modal -->
+    <div class="sheet-backdrop" id="sheet-backdrop">
+      <div class="bottom-sheet">
+        <div class="sheet-handle"></div>
+        <div class="sheet-title">
+          <span>Record Entry / Server Photo Scan</span>
+          <button class="subtle-btn" id="close-sheet-btn">Close</button>
+        </div>
+
+        <div class="type-selector">
+          <button type="button" class="type-option selected" data-type="photo" onclick="setSheetMode('photo')">Server Photo Scan</button>
+          <button type="button" class="type-option" data-type="meal" onclick="setSheetMode('meal')">Manual Meal</button>
+          <button type="button" class="type-option" data-type="workout" onclick="setSheetMode('workout')">Realfit Burn</button>
+        </div>
+
+        <!-- Server-Side Photo Scan Panel -->
+        <div id="sheet-photo-panel" style="display:flex;flex-direction:column;gap:10px;">
+          <div style="display:flex;gap:8px;align-items:center;">
+            <label for="server-photo-input" class="subtle-btn" style="flex:1;text-align:center;padding:10px;cursor:pointer;background:var(--bg-app);">
+              Choose / Capture Food Photo
+            </label>
+            <input type="file" id="server-photo-input" accept="image/*" capture="environment" style="display:none;" onchange="uploadPhotoToServer(event)" />
+            <button type="button" class="subtle-btn" style="padding:10px;" onclick="runServerAnalysis(null, 4200)">
+              Demo Server Scan
+            </button>
+          </div>
+
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+            <select id="server-preset-select" class="clean-input" onchange="runServerAnalysis(null, 4200)">
+              <option value="0">ข้าวกะเพราอกไก่คลีน + ไข่ดาวน้ำ</option>
+              <option value="1">ข้าวมันไก่ต้มไม่หนัง + น้ำซุป</option>
+              <option value="2">สลัดอกไก่ย่าง + ไข่ต้ม</option>
+              <option value="3">สเต็กปลาแซลมอนย่าง + บรอกโคลี</option>
+              <option value="4">เกาเหลาหมูสันใน + ข้าวครึ่งถ้วย</option>
+              <option value="5">ข้าวอกไก่กระเทียม 7-11 + อกไก่นุ่ม</option>
+            </select>
+            <select id="server-portion-select" class="clean-input" onchange="runServerAnalysis(null, 4200)">
+              <option value="normal">1x ปกติ</option>
+              <option value="lesscarb">ลดข้าว</option>
+              <option value="extrapro">+โปรตีน</option>
+            </select>
+          </div>
+
+          <div id="server-result-card" style="padding:12px;border:1px solid var(--border-hairline);border-radius:var(--radius-sm);background:var(--bg-app);display:flex;flex-direction:column;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="section-label" id="srv-engine-tag">Processed by KILN-Server</span>
+              <span class="mono" id="srv-kcal" style="font-size:15px;font-weight:600;color:var(--accent-forest);">460 kcal</span>
+            </div>
+            <div id="srv-name" style="font-size:13.5px;font-weight:500;">ข้าวกะเพราอกไก่คลีน + ไข่ดาวน้ำ</div>
+            <div class="mono" id="srv-macros" style="font-size:11.5px;color:var(--text-secondary);">P 38g · C 52g · F 10g</div>
+            <div id="srv-advice" style="font-size:11px;color:var(--text-muted);">โปรตีนสูงไขมันต่ำ เหมาะกับมื้อหลังเวทในฟิตเนสคอนโด</div>
+          </div>
+
+          <button type="button" class="primary-btn" onclick="commitServerAnalyzedFood()">Upload to Google Drive & Record to Ledger</button>
+        </div>
+
+        <!-- Manual Meal / Realfit Burn Form (Now with full P / C / F macro support) -->
+        <form class="quick-form" id="quick-log-form" style="display:none;flex-direction:column;gap:10px;">
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+            <input type="text" id="entry-title" class="clean-input" placeholder="Description (e.g. Whey Protein)" required />
+            <input type="number" id="entry-kcal" class="clean-input mono" placeholder="kcal" required />
+          </div>
+          <div id="manual-macros-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <input type="number" id="entry-pro" class="clean-input mono" placeholder="Protein (g)" />
+            <input type="number" id="entry-carb" class="clean-input mono" placeholder="Carbs (g)" />
+            <input type="number" id="entry-fat" class="clean-input mono" placeholder="Fat (g)" />
+          </div>
+          <input type="text" id="entry-meta" class="clean-input mono" placeholder="Optional Note / Realfit Avg HR (e.g. 45m · 128 bpm)" />
+          <button type="submit" class="primary-btn">Record to Ledger</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // 1. Theme Mode (Day / Night / Adaptive)
+    let themeMode = localStorage.getItem('kiln_theme_mode') || 'adaptive';
+
+    function applyTheme() {
+      const hour = new Date().getHours();
+      const isNight = hour >= 18 || hour < 6;
+      const effective = themeMode === 'adaptive' ? (isNight ? 'dark' : 'light') : themeMode;
+      document.documentElement.classList.toggle('dark-theme', effective === 'dark');
+
+      ['light', 'dark', 'adaptive'].forEach(m => {
+        const el = document.getElementById('chip-' + m);
+        if (el) el.classList.toggle('active', themeMode === m);
+      });
+      const st = document.getElementById('theme-status-text');
+      if (st) st.textContent = themeMode === 'adaptive' ? `Auto (${effective})` : themeMode.toUpperCase();
+    }
+
+    function setThemeMode(mode) {
+      themeMode = mode;
+      localStorage.setItem('kiln_theme_mode', mode);
+      applyTheme();
+    }
+
+    const hamBtn = document.getElementById('hamburger-btn');
+    const hamPop = document.getElementById('hamburger-popover');
+    hamBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      hamPop.classList.toggle('open');
+    });
+    function closeHamburger() {
+      hamPop.classList.remove('open');
+    }
+    document.addEventListener('click', (e) => {
+      if (!hamPop.contains(e.target) && e.target !== hamBtn) {
+        closeHamburger();
+      }
+    });
+
+    function setViewportDevice(device) {
+      const frame = document.getElementById('phone-frame');
+      document.getElementById('btn-frame-iphone').classList.toggle('active', device === 'iphone');
+      document.getElementById('btn-frame-s24u').classList.toggle('active', device === 's24u');
+      frame.classList.toggle('s24-ultra', device === 's24u');
+    }
+
+    function setFrameZoom(scale) {
+      document.getElementById('phone-frame').style.transform = `scale(${scale})`;
+    }
+
+    const weekDays = [
+      { id: 'mon', dow: 'M', th: 'จ.', full: 'Monday', dom: 23 },
+      { id: 'tue', dow: 'T', th: 'อ.', full: 'Tuesday', dom: 24 },
+      { id: 'wed', dow: 'W', th: 'พ.', full: 'Wednesday', dom: 25 },
+      { id: 'thu', dow: 'T', th: 'พฤ.', full: 'Thursday', dom: 26 },
+      { id: 'fri', dow: 'F', th: 'ศ.', full: 'Friday', dom: 27 },
+      { id: 'sat', dow: 'S', th: 'ส.', full: 'Saturday', dom: 28 },
+      { id: 'sun', dow: 'S', th: 'อา.', full: 'Sunday', dom: 29 }
+    ];
+
+    const workoutTemplates = {
+      male: [
+        { title: 'Upper Push & Pull (อก / หลัง / ไหล่)', sets: '14 sets · 45 min', desc: 'Dumbbell Chest Press, Row, Shoulder Press + Incline Treadmill 20m' },
+        { title: 'Lower Body & Core (ขา / หน้าท้อง)', sets: '12 sets · 45 min', desc: 'Goblet Squat, Dumbbell Lunge, Plank + Indoor Cycling 15m' },
+        { title: 'Hypertrophy Upper + Zone 2 Walk', sets: '14 sets · 50 min', desc: 'Incline Dumbbell Press, Bicep Curl, Tricep Extension + Treadmill' },
+        { title: 'Full Body Metabolic Conditioning', sets: '15 sets · 45 min', desc: 'Full Body Dumbbell Circuit + Realfit Zone 2 Cardio 25m' }
+      ],
+      female: [
+        { title: 'Glutes & Lower Sculpt (ปั้นก้น & ขาเรียว)', sets: '14 sets · 45 min', desc: 'Goblet Squat, Hip Thrust, Lunges + Incline Treadmill 20m' },
+        { title: 'Upper Toning & Core Line 11', sets: '12 sets · 45 min', desc: 'Dumbbell Row, Shoulder Press, Plank & Bicycle Crunch + Bike 15m' },
+        { title: 'Hamstrings, Glutes & Fat Burn', sets: '14 sets · 45 min', desc: 'Romanian Deadlift, Sumo Squat + Realfit Zone 2 Walk 25m' },
+        { title: 'Full Body Sculpt & Cardio Zone 2', sets: '12 sets · 45 min', desc: 'Full Body Toning + Incline Walk / Indoor Cycling 30m' }
+      ]
+    };
+
+    let currentLogFilter = 'all';
+
+    let state = JSON.parse(localStorage.getItem('kiln_google_user_state_v2') || 'null') || {
+      signedIn: false,
+      name: 'Boss',
+      gmail: 'boss.condo@gmail.com',
+      gender: 'male',
+      age: 30,
+      weight: 75,
+      height: 175,
+      gymDays: ['mon', 'tue', 'thu', 'sat'],
+      goalOffset: -400,
+      bmr: 1705,
+      tdee: 2300,
+      budgetKcal: 1900,
+      proTarget: 150,
+      carbTarget: 190,
+      fatTarget: 60,
+      hrZone: '114–133',
+      intakeKcal: 1440,
+      burnedKcal: 320,
+      proEaten: 122,
+      carbEaten: 115,
+      fatEaten: 44,
+      waterLiters: 1.75,
+      selectedDayDom: 29,
+      driveSubfolder: '/KILN_Food_Ledger_Photos/Male_Boss_boss.condo/2026-11/2026-11-29/',
+      checklist: [
+        { name: 'Dumbbell Chest Press (สร้างอกแน่น)', meta: '4 sets × 10–12 reps · Rest 60s', done: true },
+        { name: 'Dumbbell Row / Lat Pulldown (สร้างหลังกว้าง)', meta: '4 sets × 12 reps · RPE 8', done: false },
+        { name: 'Dumbbell Shoulder Press (ปั้นไหล่กลม)', meta: '3 sets × 12 reps', done: false },
+        { name: 'Incline Treadmill Walk (ลีนไขมันหน้าท้อง)', meta: '25 min · Keep Realfit HR in Zone 2', done: false }
+      ],
+      calendarEntries: [
+        { id: 'e1', dom: 29, time: '08:15', category: 'nutrition', period: 'morning', title: 'ข้าวอกไก่กระเทียม + ไข่ต้ม 2 ฟอง', meta: 'P 35g · C 45g · F 12g', kcal: 460, p: 35, c: 45, f: 12 },
+        { id: 'e2', dom: 29, time: '12:40', category: 'nutrition', period: 'midday', title: 'ข้าวกะเพราอกไก่คลีน + เวย์โปรตีน', meta: 'P 54g · C 58g · F 14g', kcal: 620, p: 54, c: 58, f: 14 },
+        { id: 'e3', dom: 29, time: '17:30', category: 'training', period: 'training', title: 'Dumbbell Press & Incline Treadmill', meta: '45 min · Realfit Avg HR 128 bpm', kcal: 320, p: 0, c: 0, f: 0 },
+        { id: 'e4', dom: 29, time: '19:45', category: 'nutrition', period: 'evening', title: 'สเต็กปลาแซลมอนย่าง + บรอกโคลี', meta: 'P 33g · C 12g · F 18g', kcal: 360, p: 33, c: 12, f: 18 }
+      ]
+    };
+
+    function recalculateTotalsFromEntries() {
+      const todayEntries = (state.calendarEntries || []).filter(e => e.dom === 29);
+      let intake = 0, burned = 0, pro = 0, carb = 0, fat = 0;
+      todayEntries.forEach(e => {
+        if (e.category === 'training') {
+          burned += Number(e.kcal) || 0;
+        } else {
+          intake += Number(e.kcal) || 0;
+          pro += Number(e.p) || 0;
+          carb += Number(e.c) || 0;
+          fat += Number(e.f) || 0;
+        }
+      });
+      state.intakeKcal = intake;
+      state.burnedKcal = burned;
+      state.proEaten = pro;
+      state.carbEaten = carb;
+      state.fatEaten = fat;
+    }
+
+    function checkGoogleAuthOverlay() {
+      const overlay = document.getElementById('auth-overlay');
+      overlay.classList.toggle('hidden', !!state.signedIn);
+    }
+
+    function openGoogleSignInOverlay() {
+      document.getElementById('auth-error-msg').textContent = '';
+      document.getElementById('auth-overlay').classList.remove('hidden');
+    }
+
+    async function signInWithGoogleAccount(email, name) {
+      const device = document.getElementById('phone-frame').classList.contains('s24-ultra') ? 'Galaxy S24 Ultra' : 'iPhone 17 Air';
+      try {
+        const res = await fetch('/api/auth/google', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, name, device })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          document.getElementById('auth-error-msg').textContent = data.error || 'Sign-in error';
+          return;
+        }
+        const u = data.user;
+        state.signedIn = true;
+        state.name = u.name;
+        state.gmail = u.email;
+        state.gender = u.gender;
+        state.age = u.age;
+        state.weight = u.weight;
+        state.height = u.height;
+        state.gymDays = u.gymDays || ['mon', 'tue', 'thu', 'sat'];
+        state.goalOffset = u.goalOffset;
+        state.bmr = u.bmr;
+        state.tdee = u.tdee;
+        state.budgetKcal = u.budgetKcal;
+        state.proTarget = u.proTarget;
+        state.carbTarget = u.carbTarget;
+        state.fatTarget = u.fatTarget;
+        state.hrZone = u.hrZone;
+        state.waterLiters = u.waterLiters || 1.5;
+        state.driveSubfolder = u.driveSubfolder;
+        state.checklist = u.checklist || state.checklist;
+        state.calendarEntries = u.calendarEntries || [];
+        recalculateTotalsFromEntries();
+
+        localStorage.setItem('kiln_google_user_state_v2', JSON.stringify(state));
+        checkGoogleAuthOverlay();
+        renderAll();
+        if (data.isNewUser || !u.configured) {
+          switchView('profile');
+        } else {
+          switchView('ledger');
+        }
+      } catch (e) {
+        state.signedIn = true;
+        state.name = name;
+        state.gmail = email;
+        localStorage.setItem('kiln_google_user_state_v2', JSON.stringify(state));
+        checkGoogleAuthOverlay();
+        renderAll();
+      }
+    }
+
+    function signInCustomGoogle() {
+      const name = document.getElementById('auth-custom-name').value.trim() || 'User';
+      const email = document.getElementById('auth-custom-email').value.trim().toLowerCase();
+      if (!email || !email.includes('@')) {
+        document.getElementById('auth-error-msg').textContent = 'กรุณากรอกอีเมล Gmail ให้ครบถ้วน';
+        return;
+      }
+      signInWithGoogleAccount(email, name);
+    }
+
+    function saveState() {
+      recalculateTotalsFromEntries();
+      localStorage.setItem('kiln_google_user_state_v2', JSON.stringify(state));
+      fetch('/api/sync-client', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: state.gmail,
+          name: state.name,
+          gender: state.gender,
+          age: state.age,
+          weight: state.weight,
+          height: state.height,
+          gymDays: state.gymDays,
+          goalOffset: state.goalOffset,
+          bmr: state.bmr,
+          tdee: state.tdee,
+          budgetKcal: state.budgetKcal,
+          proTarget: state.proTarget,
+          carbTarget: state.carbTarget,
+          fatTarget: state.fatTarget,
+          hrZone: state.hrZone,
+          waterLiters: state.waterLiters,
+          checklist: state.checklist,
+          calendarEntries: state.calendarEntries,
+          device: document.getElementById('phone-frame').classList.contains('s24-ultra') ? 'Galaxy S24 Ultra' : 'iPhone 17 Air',
+          intakeKcal: state.intakeKcal,
+          burnedKcal: state.burnedKcal,
+          proEaten: state.proEaten,
+          carbEaten: state.carbEaten,
+          fatEaten: state.fatEaten,
+          gymDaysCount: state.gymDays.length
+        })
+      }).then(r => r.json()).then(d => {
+        if (d && d.driveSubfolder) {
+          state.driveSubfolder = d.driveSubfolder;
+          document.getElementById('drive-folder-hint').textContent = d.driveSubfolder;
+        }
+      }).catch(() => {});
+    }
+
+    function switchView(view) {
+      ['ledger', 'training', 'calendar', 'profile'].forEach(v => {
+        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
+        const nav = document.getElementById('nav-' + v);
+        if (nav) nav.classList.toggle('active', v === view);
+      });
+
+      const titles = {
+        ledger: 'Daily Ledger',
+        training: 'Condo Training',
+        calendar: 'Monthly Calendar',
+        profile: 'Body & Targets'
+      };
+      document.getElementById('header-title').textContent = state.name
+        ? `${titles[view]} · ${state.name}`
+        : titles[view];
+    }
+
+    function setLogFilter(filter) {
+      currentLogFilter = filter;
+      document.querySelectorAll('.filter-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.filter === filter);
+      });
+      renderChronologicalLog();
+    }
+
+    function deleteEntryById(entryId) {
+      state.calendarEntries = (state.calendarEntries || []).filter(e => e.id !== entryId);
+      saveState();
+      renderAll();
+    }
+
+    function renderChronologicalLog() {
+      const container = document.getElementById('log-container');
+      const todayEntries = (state.calendarEntries || []).filter(e => e.dom === 29);
+
+      const groups = [
+        { key: 'morning', title: 'Morning Intake', category: 'nutrition', items: [] },
+        { key: 'midday', title: 'Midday Meal', category: 'nutrition', items: [] },
+        { key: 'training', title: 'Condo Gym & Realfit Watch', category: 'training', items: [] },
+        { key: 'evening', title: 'Evening & Scanned Meals', category: 'nutrition', items: [] }
+      ];
+
+      todayEntries.forEach(item => {
+        if (item.category === 'training') {
+          groups[2].items.push(item);
+        } else if (item.period === 'morning') {
+          groups[0].items.push(item);
+        } else if (item.period === 'midday') {
+          groups[1].items.push(item);
+        } else {
+          groups[3].items.push(item);
+        }
+      });
+
+      const visibleGroups = groups.filter(g => {
+        if (currentLogFilter !== 'all' && g.category !== currentLogFilter) return false;
+        return g.items.length > 0;
+      });
+
+      if (visibleGroups.length === 0) {
+        container.innerHTML = `<div style="padding:20px;text-align:center;font-size:12px;color:var(--text-secondary);">ยังไม่มีรายการบันทึกสำหรับวันนี้ กดปุ่ม + ด้านล่างเพื่อถ่ายรูปอาหารหรือเพิ่มรายการ</div>`;
+        return;
+      }
+
+      container.innerHTML = visibleGroups.map(g => {
+        const totalKcal = g.items.reduce((acc, it) => acc + (Number(it.kcal) || 0), 0);
+        const isTrain = g.category === 'training';
+        const firstTime = g.items[0]?.time || '';
+        return `
+          <div class="log-group" data-category="${g.category}">
+            <div class="log-group-header">
+              <div class="log-group-title">
+                <span>${g.title}</span>
+                <span class="time-badge mono">${escapeHtml(firstTime)}</span>
+              </div>
+              <span class="log-group-total mono" style="${isTrain ? 'color:var(--accent-forest);' : ''}">${isTrain ? '-' : ''}${totalKcal} kcal</span>
+            </div>
+            ${g.items.map(it => `
+              <div class="log-item ${isTrain ? 'workout-row' : ''}">
+                <div class="item-info">
+                  <span class="item-name">${isTrain ? '<span class="workout-tag"></span>' : ''}${escapeHtml(it.title)}</span>
+                  <span class="item-meta mono">${escapeHtml(it.time)} · ${escapeHtml(it.meta)}</span>
+                </div>
+                <div class="item-right">
+                  <span class="item-kcal mono" style="${isTrain ? 'color:var(--accent-forest);' : ''}">${isTrain ? '-' : ''}${Number(it.kcal) || 0}</span>
+                  <button type="button" class="del-entry-btn" title="Delete entry" onclick="deleteEntryById('${escapeHtml(it.id)}')">×</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      applyTheme();
+      checkGoogleAuthOverlay();
+      recalculateTotalsFromEntries();
+
+      document.getElementById('menu-user-name').textContent = state.name || 'User';
+      document.getElementById('menu-user-email').textContent = state.gmail || '';
+      document.getElementById('menu-user-avatar').textContent = (state.name || 'G')[0].toUpperCase();
+      document.getElementById('cal-gmail-label').textContent = state.gmail || '';
+      document.getElementById('drive-folder-hint').textContent = state.driveSubfolder || '/KILN_Food_Ledger_Photos/';
+
+      const ws = document.getElementById('week-strip');
+      ws.innerHTML = weekDays.map(d => {
+        const isGym = state.gymDays.includes(d.id);
+        const isActive = d.dom === 29;
+        return `
+          <div class="day-pill ${isActive ? 'active' : ''} ${isGym ? '' : 'empty'}" onclick="switchView('training')">
+            <span class="dow">${d.dow}</span>
+            <span class="dom mono">${d.dom}</span>
+            <span class="dot"></span>
+          </div>
+        `;
+      }).join('');
+
+      const remaining = state.budgetKcal - state.intakeKcal + state.burnedKcal;
+      document.getElementById('remaining-kcal').textContent = remaining.toLocaleString();
+      document.getElementById('intake-kcal').textContent = state.intakeKcal.toLocaleString();
+      document.getElementById('burned-kcal').textContent = '-' + state.burnedKcal.toLocaleString();
+      document.getElementById('budget-kcal').textContent = state.budgetKcal.toLocaleString();
+
+      const pct = Math.min(100, Math.max(0, Math.round(((state.intakeKcal - state.burnedKcal) / state.budgetKcal) * 100)));
+      document.getElementById('energy-bar').style.width = pct + '%';
+
+      document.getElementById('pro-eaten').textContent = state.proEaten;
+      document.getElementById('pro-target').textContent = ` / ${state.proTarget}g`;
+      document.getElementById('pro-bar').style.width = Math.min(100, Math.round((state.proEaten / Math.max(1, state.proTarget)) * 100)) + '%';
+
+      document.getElementById('carb-eaten').textContent = state.carbEaten;
+      document.getElementById('carb-target').textContent = ` / ${state.carbTarget}g`;
+      document.getElementById('carb-bar').style.width = Math.min(100, Math.round((state.carbEaten / Math.max(1, state.carbTarget)) * 100)) + '%';
+
+      document.getElementById('fat-eaten').textContent = state.fatEaten;
+      document.getElementById('fat-target').textContent = ` / ${state.fatTarget}g`;
+      document.getElementById('fat-bar').style.width = Math.min(100, Math.round((state.fatEaten / Math.max(1, state.fatTarget)) * 100)) + '%';
+
+      // Hydration Pips
+      document.getElementById('water-val').textContent = (state.waterLiters || 1.5).toFixed(2);
+      const activePips = Math.round((state.waterLiters || 1.5) / 0.25);
+      document.querySelectorAll('.water-pip').forEach((pip, idx) => {
+        pip.classList.toggle('filled', idx < activePips);
+      });
+
+      document.getElementById('realfit-zone-label').textContent = `${state.hrZone} bpm`;
+      document.getElementById('realfit-burn-sub').textContent = `Zone 2 · -${state.burnedKcal} kcal`;
+      document.getElementById('train-hr-pill').textContent = `Realfit Zone 2: ${state.hrZone} bpm`;
+
+      renderChronologicalLog();
+
+      const clEl = document.getElementById('training-checklist');
+      clEl.innerHTML = (state.checklist || []).map((item, idx) => `
+        <label style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border-hairline);border-radius:var(--radius-sm);background:var(--bg-app);cursor:pointer;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleCheck(${idx})" style="accent-color:var(--accent-forest);width:15px;height:15px;" />
+            <div>
+              <div style="font-size:13px;font-weight:500;${item.done ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">${escapeHtml(item.name)}</div>
+              <div class="mono" style="font-size:11px;color:var(--text-secondary);">${escapeHtml(item.meta)}</div>
+            </div>
+          </div>
+        </label>
+      `).join('');
+
+      const rot = workoutTemplates[state.gender] || workoutTemplates.male;
+      let rotIdx = 0;
+      document.getElementById('weekly-plan-label').textContent = `Weekly Schedule (${state.gymDays.length} Gym Days)`;
+      document.getElementById('weekly-plan-container').innerHTML = weekDays.map(d => {
+        const isGym = state.gymDays.includes(d.id);
+        if (isGym) {
+          const w = rot[rotIdx % rot.length];
+          rotIdx++;
+          return `
+            <div style="padding:12px;border:1px solid var(--border-hairline);border-radius:var(--radius-sm);background:var(--bg-app);">
+              <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:500;">
+                <span>${d.full} · ${w.title}</span>
+                <span class="mono" style="font-size:11px;color:var(--accent-forest);">${w.sets}</span>
+              </div>
+              <div style="font-size:11.5px;color:var(--text-secondary);margin-top:4px;">${w.desc}</div>
+            </div>
+          `;
+        } else {
+          return `
+            <div style="padding:10px 12px;border:1px solid var(--border-hairline);border-radius:var(--radius-sm);opacity:0.65;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;">
+                <span>${d.full} · Active Recovery</span>
+                <span class="mono" style="font-size:11px;color:var(--text-muted);">8,000 steps</span>
+              </div>
+            </div>
+          `;
+        }
+      }).join('');
+
+      const calGrid = document.getElementById('cal-month-grid');
+      let calHtml = '';
+      for (let day = 1; day <= 30; day++) {
+        const wd = weekDays[(day - 1) % 7];
+        const isGym = state.gymDays.includes(wd.id);
+        const hasLog = day >= 23 && day <= 29;
+        calHtml += `
+          <div class="cal-cell ${day === state.selectedDayDom ? 'active' : ''}" onclick="selectCalDay(${day})">
+            <span>${day}</span>
+            <div class="cal-dots">
+              ${hasLog ? '<span style="width:4px;height:4px;border-radius:50%;background:var(--accent-forest);"></span>' : ''}
+              ${isGym ? '<span style="width:4px;height:4px;border-radius:50%;background:var(--accent-ochre);"></span>' : ''}
+            </div>
+          </div>
+        `;
+      }
+      calGrid.innerHTML = calHtml;
+
+      document.getElementById('cal-selected-title').textContent = `${state.selectedDayDom} Nov · Logged Entries`;
+      const dayEntries = (state.calendarEntries || []).filter(e => e.dom === state.selectedDayDom);
+      const calBox = document.getElementById('cal-day-entries');
+      if (dayEntries.length === 0) {
+        calBox.innerHTML = `<div style="font-size:12px;color:var(--text-secondary);">Total Intake: ${state.budgetKcal - 50} kcal · On Target</div>`;
+      } else {
+        calBox.innerHTML = dayEntries.map(e => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border-hairline);border-radius:var(--radius-sm);background:var(--bg-app);">
+            <div>
+              <div style="font-size:13px;font-weight:500;">${escapeHtml(e.title)}</div>
+              <div class="mono" style="font-size:11px;color:var(--text-secondary);">${escapeHtml(e.time)} · ${escapeHtml(e.meta)}</div>
+            </div>
+            <span class="mono" style="font-size:13px;font-weight:500;${e.category === 'training' ? 'color:var(--accent-forest);' : ''}">${e.category === 'training' ? '-' : ''}${Number(e.kcal) || 0} kcal</span>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('prof-name').value = state.name || '';
+      document.getElementById('prof-gmail').value = state.gmail || '';
+      document.getElementById('prof-age').value = state.age;
+      document.getElementById('prof-weight').value = state.weight;
+      document.getElementById('prof-height').value = state.height;
+      document.getElementById('prof-goal').value = state.goalOffset;
+      document.getElementById('gender-btn-male').classList.toggle('selected', state.gender === 'male');
+      document.getElementById('gender-btn-female').classList.toggle('selected', state.gender === 'female');
+
+      document.getElementById('prof-days-count').textContent = `${state.gymDays.length} days/wk`;
+      document.getElementById('prof-days-grid').innerHTML = weekDays.map(d => {
+        const sel = state.gymDays.includes(d.id);
+        return `
+          <button type="button" class="day-toggle-btn ${sel ? 'selected' : ''}" onclick="toggleGymDay('${d.id}')">
+            <span>${d.th}</span>
+            <span style="font-size:9px;opacity:0.75;">${sel ? 'Gym' : 'Rest'}</span>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('calc-bmr').textContent = state.bmr.toLocaleString();
+      document.getElementById('calc-tdee').textContent = state.tdee.toLocaleString();
+      document.getElementById('calc-budget').textContent = state.budgetKcal.toLocaleString();
+      document.getElementById('calc-hr').textContent = state.hrZone;
+    }
+
+    function toggleCheck(idx) {
+      state.checklist[idx].done = !state.checklist[idx].done;
+      saveState();
+      renderAll();
+    }
+
+    function selectCalDay(dom) {
+      state.selectedDayDom = dom;
+      renderAll();
+    }
+
+    function selectGender(g) {
+      state.gender = g;
+      renderAll();
+    }
+
+    function toggleGymDay(id) {
+      const idx = state.gymDays.indexOf(id);
+      if (idx >= 0) {
+        if (state.gymDays.length > 1) state.gymDays.splice(idx, 1);
+      } else {
+        state.gymDays.push(id);
+      }
+      renderAll();
+    }
+
+    function saveProfileSettings() {
+      state.name = document.getElementById('prof-name').value.trim() || state.name;
+      state.age = Number(document.getElementById('prof-age').value) || 30;
+      state.weight = Number(document.getElementById('prof-weight').value) || 75;
+      state.height = Number(document.getElementById('prof-height').value) || 175;
+      state.goalOffset = Number(document.getElementById('prof-goal').value) || 0;
+
+      const isMale = state.gender === 'male';
+      const bmr = isMale
+        ? Math.round(10 * state.weight + 6.25 * state.height - 5 * state.age + 5)
+        : Math.round(10 * state.weight + 6.25 * state.height - 5 * state.age - 161);
+
+      const multMap = { 1: 1.2, 2: 1.3, 3: 1.375, 4: 1.45, 5: 1.52, 6: 1.6, 7: 1.65 };
+      const mult = multMap[state.gymDays.length] || 1.45;
+      const tdee = Math.round(bmr * mult);
+      const budget = Math.max(1200, tdee + state.goalOffset);
+
+      state.bmr = bmr;
+      state.tdee = tdee;
+      state.budgetKcal = budget;
+      state.proTarget = Math.round(state.weight * (isMale ? 2.0 : 1.8));
+      state.fatTarget = Math.round((budget * 0.25) / 9);
+      state.carbTarget = Math.max(50, Math.round((budget - (state.proTarget * 4 + state.fatTarget * 9)) / 4));
+
+      const maxHr = 220 - state.age;
+      state.hrZone = `${Math.round(maxHr * 0.6)}–${Math.round(maxHr * 0.7)}`;
+
+      saveState();
+      renderAll();
+      switchView('ledger');
+    }
+
+    document.getElementById('add-water-btn').addEventListener('click', () => {
+      state.waterLiters = state.waterLiters >= 2.5 ? 0.25 : +(state.waterLiters + 0.25).toFixed(2);
+      saveState();
+      renderAll();
+    });
+
+    const backdrop = document.getElementById('sheet-backdrop');
+    const openBtn = document.getElementById('open-sheet-btn');
+    const closeBtn = document.getElementById('close-sheet-btn');
+    let entryType = 'photo';
+    let lastServerFood = {
+      name: 'ข้าวกะเพราอกไก่คลีน + ไข่ดาวน้ำ',
+      kcal: 460,
+      protein: 38,
+      carbs: 52,
+      fat: 10,
+      meta: 'P 38g · C 52g · F 10g'
+    };
+
+    function openSheetWithMode(mode) {
+      backdrop.classList.add('open');
+      setSheetMode(mode);
+    }
+
+    openBtn.addEventListener('click', () => openSheetWithMode('photo'));
+    closeBtn.addEventListener('click', () => backdrop.classList.remove('open'));
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) backdrop.classList.remove('open');
+    });
+
+    function setSheetMode(mode) {
+      entryType = mode;
+      document.querySelectorAll('.type-option[data-type]').forEach(b => {
+        b.classList.toggle('selected', b.dataset.type === mode);
+      });
+      document.getElementById('sheet-photo-panel').style.display = mode === 'photo' ? 'flex' : 'none';
+      document.getElementById('quick-log-form').style.display = mode !== 'photo' ? 'flex' : 'none';
+      document.getElementById('manual-macros-row').style.display = mode === 'meal' ? 'grid' : 'none';
+    }
+
+    // Client-Side Canvas Image Compressor (Reduces 8MB camera photo to ~120KB JPEG before uploading to Server & Google Drive)
+    function compressImageFile(file, maxDim = 1024, quality = 0.8) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => resolve(e.target.result);
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadPhotoToServer(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const rawKB = Math.max(150, Math.round(file.size / 1024));
+      const compressedBase64 = await compressImageFile(file);
+      await runServerAnalysis(compressedBase64, rawKB);
+    }
+
+    async function runServerAnalysis(base64Image, rawKB = 4200) {
+      const presetIndex = Number(document.getElementById('server-preset-select').value) || 0;
+      const portion = document.getElementById('server-portion-select').value || 'normal';
+      document.getElementById('srv-engine-tag').textContent = 'Analyzing on Server...';
+
+      const fallbackCatalog = [
+        { name: 'ข้าวกะเพราอกไก่คลีน + ไข่ดาวน้ำ', slug: 'ข้าวกะเพราอกไก่', kcal: 460, protein: 38, carbs: 52, fat: 10, advice: 'โปรตีนสูงไขมันต่ำ เหมาะกับมื้อหลังเวทในฟิตเนสคอนโด' },
+        { name: 'ข้าวมันไก่ต้มไม่หนัง + น้ำซุป', slug: 'ข้าวมันไก่ต้มไม่หนัง', kcal: 510, protein: 34, carbs: 62, fat: 12, advice: 'คาร์บเชิงซ้อนช่วยให้มีแรงยกเวท แนะนำจิ้มน้ำจิ้มแต่พอดี' },
+        { name: 'สลัดอกไก่ย่าง + ไข่ต้ม + น้ำสลัดงาญี่ปุ่น', slug: 'สลัดอกไก่ย่าง', kcal: 310, protein: 32, carbs: 16, fat: 12, advice: 'แคลอรีต่ำไฟเบอร์สูง เหมาะกับมื้อเย็นเพื่อลีนไขมัน' },
+        { name: 'สเต็กปลาแซลมอนย่าง + บรอกโคลีนึ่ง', slug: 'สเต็กปลาแซลมอน', kcal: 420, protein: 36, carbs: 14, fat: 22, advice: 'ได้กรดไขมันดี Omega-3 ช่วยลดการอักเสบของกล้ามเนื้อ' },
+        { name: 'เกาเหลาหมูสันในลูกชิ้น + ข้าวสวยครึ่งถ้วย', slug: 'เกาเหลาหมูสันใน', kcal: 390, protein: 30, carbs: 45, fat: 9, advice: 'ย่อยง่าย พลังงานสะอาด' },
+        { name: 'ข้าวอกไก่กระเทียม 7-11 + อกไก่นุ่ม 1 ซอง', slug: 'ข้าวอกไก่กระเทียม', kcal: 470, protein: 46, carbs: 54, fat: 7, advice: 'เซ็ตโปรตีนสูงยอดฮิต หาซื้อง่ายใต้คอนโด' }
+      ];
+
+      try {
+        const res = await fetch('/api/analyze-food', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            image: base64Image || '',
+            clientRawKB: rawKB,
+            presetIndex: base64Image ? null : presetIndex,
+            portion,
+            userEmail: state.gmail || 'boss.condo@gmail.com',
+            userName: state.name || 'Boss',
+            userGender: state.gender || 'male',
+            deviceName: document.getElementById('phone-frame').classList.contains('s24-ultra') ? 'Galaxy S24 Ultra' : 'iPhone 17 Air'
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          lastServerFood = data.food;
+          document.getElementById('srv-engine-tag').textContent = `Drive: ${data.driveFolder || data.processedBy}`;
+          document.getElementById('srv-name').textContent = data.food.name;
+          document.getElementById('srv-kcal').textContent = `${data.food.kcal} kcal`;
+          document.getElementById('srv-macros').textContent = data.food.meta;
+          document.getElementById('srv-advice').textContent = `File: ${data.fileName || ''} · ${data.food.advice}`;
+          return;
+        }
+      } catch (err) {}
+
+      // GitHub Pages Standalone Hybrid Engine Fallback
+      const base = fallbackCatalog[presetIndex % fallbackCatalog.length];
+      let p = base.protein, c = base.carbs, f = base.fat, kcal = base.kcal, suffix = '';
+      if (portion === 'lesscarb') {
+        c = Math.round(c * 0.55);
+        kcal = Math.round(p * 4 + c * 4 + f * 9);
+        suffix = ' (ข้าวน้อย)';
+      } else if (portion === 'extrapro') {
+        p = Math.round(p * 1.35);
+        kcal = Math.round(p * 4 + c * 4 + f * 9);
+        suffix = ' (พิเศษโปรตีน)';
+      }
+      const sexPrefix = state.gender === 'female' ? 'Female' : 'Male';
+      const emailPrefix = (state.gmail || 'user').split('@')[0];
+      const now = new Date();
+      const ym = now.toISOString().slice(0, 7);
+      const ymd = now.toISOString().slice(0, 10);
+      const folderPath = `/KILN_Food_Ledger_Photos/${sexPrefix}_${state.name || 'User'}_${emailPrefix}/${ym}/${ymd}/`;
+      const metaStr = `P ${p}g · C ${c}g · F ${f}g`;
+
+      lastServerFood = {
+        name: base.name + suffix,
+        kcal,
+        protein: p,
+        carbs: c,
+        fat: f,
+        meta: metaStr,
+        advice: base.advice
+      };
+      document.getElementById('srv-engine-tag').textContent = `Drive: ${folderPath}`;
+      document.getElementById('srv-name').textContent = lastServerFood.name;
+      document.getElementById('srv-kcal').textContent = `${kcal} kcal`;
+      document.getElementById('srv-macros').textContent = metaStr;
+      document.getElementById('srv-advice').textContent = base.advice;
+
+      // Also record to shared localStorage so monitor.html works on GitHub Pages
+      const ghScans = JSON.parse(localStorage.getItem('kiln_gh_scans_v1') || '[]');
+      ghScans.unshift({
+        id: 'SCN-' + (1004 + ghScans.length),
+        time: now.toLocaleTimeString('th-TH'),
+        client: `${state.gmail || 'boss.condo@gmail.com'} (GitHub Pages)`,
+        foodName: lastServerFood.name,
+        kcal,
+        macros: metaStr,
+        rawSizeKB: rawKB,
+        storedSizeKB: 128,
+        driveFolder: folderPath,
+        fileName: `SCN_${base.slug}_${kcal}kcal.jpg`
+      });
+      localStorage.setItem('kiln_gh_scans_v1', JSON.stringify(ghScans.slice(0, 30)));
+    }
+
+    function commitServerAnalyzedFood() {
+      const f = lastServerFood;
+      const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+
+      state.calendarEntries.unshift({
+        id: 'scn-' + Date.now(),
+        dom: 29,
+        time: nowTime,
+        category: 'nutrition',
+        period: 'evening',
+        title: f.name,
+        meta: f.meta,
+        kcal: f.kcal,
+        p: f.protein,
+        c: f.carbs,
+        f: f.fat
+      });
+
+      saveState();
+      renderAll();
+      backdrop.classList.remove('open');
+    }
+
+    document.getElementById('quick-log-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('entry-title').value.trim();
+      const kcal = parseInt(document.getElementById('entry-kcal').value, 10) || 0;
+      const note = document.getElementById('entry-meta').value.trim();
+      const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+
+      if (entryType === 'meal') {
+        const pInput = document.getElementById('entry-pro').value;
+        const cInput = document.getElementById('entry-carb').value;
+        const fInput = document.getElementById('entry-fat').value;
+
+        const p = pInput !== '' ? Number(pInput) : Math.round((kcal * 0.3) / 4);
+        const c = cInput !== '' ? Number(cInput) : Math.round((kcal * 0.45) / 4);
+        const f = fInput !== '' ? Number(fInput) : Math.round((kcal * 0.25) / 9);
+        const metaStr = note ? `${note} · P ${p}g · C ${c}g · F ${f}g` : `P ${p}g · C ${c}g · F ${f}g`;
+
+        state.calendarEntries.unshift({
+          id: 'man-' + Date.now(),
+          dom: 29,
+          time: nowTime,
+          category: 'nutrition',
+          period: 'evening',
+          title,
+          meta: metaStr,
+          kcal,
+          p,
+          c,
+          f
+        });
+      } else {
+        state.calendarEntries.unshift({
+          id: 'wrk-' + Date.now(),
+          dom: 29,
+          time: nowTime,
+          category: 'training',
+          period: 'training',
+          title,
+          meta: note || 'Realfit Smart Watch Session',
+          kcal,
+          p: 0,
+          c: 0,
+          f: 0
+        });
+      }
+
+      saveState();
+      renderAll();
+      e.target.reset();
+      backdrop.classList.remove('open');
+    });
+
+    function exportToGoogleCalendar() {
+      const title = encodeURIComponent(`KILN Ledger (${state.name}): ${state.intakeKcal}/${state.budgetKcal} kcal`);
+      const list = (state.calendarEntries || [])
+        .filter(e => e.dom === state.selectedDayDom)
+        .map(e => `• ${e.time} ${e.title} (${e.category === 'training' ? '-' : ''}${e.kcal} kcal - ${e.meta})`)
+        .join('\n');
+      const details = encodeURIComponent(
+        `KILN Daily Nutrition & Condo Movement (${state.gmail})\n` +
+        `Intake: ${state.intakeKcal} kcal | Realfit Burn: -${state.burnedKcal} kcal | Budget: ${state.budgetKcal} kcal\n` +
+        `Macros: Protein ${state.proEaten}g / Carbs ${state.carbEaten}g / Fat ${state.fatEaten}g\n\n` +
+        `Entries:\n${list}`
+      );
+      window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}`, '_blank');
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
