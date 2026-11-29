@@ -454,6 +454,8 @@
           const resDb = await fetch('kiln_db.json');
           const db = await resDb.json();
           const ghScans = JSON.parse(localStorage.getItem('kiln_gh_scans_v1') || '[]');
+          const localUsersMap = JSON.parse(localStorage.getItem('kiln_gh_users_db_v1') || 'null');
+          const mergedUsersMap = { ...(db.googleUsers || {}), ...(localUsersMap || {}) };
           d = {
             ok: true,
             uptimeSeconds: Math.floor(performance.now() / 1000),
@@ -464,7 +466,7 @@
             totalBytesSaved: (db.totalBytesSaved || 14400000) + ghScans.length * 4200000,
             gdriveConfig: db.gdriveConfig,
             driveFolders: Object.values(db.driveFolders || {}),
-            googleUsers: Object.values(db.googleUsers || {}),
+            googleUsers: Object.values(mergedUsersMap),
             scanLogs: [...ghScans, ...(db.scanLogs || [])]
           };
         } catch (err) {
@@ -554,6 +556,17 @@
     }
 
     async function toggleUserAccess(email) {
+      if (location.hostname.endsWith('github.io')) {
+        const resDb = await fetch('kiln_db.json');
+        const db = await resDb.json();
+        const localUsers = JSON.parse(localStorage.getItem('kiln_gh_users_db_v1') || 'null') || db.googleUsers || {};
+        if (localUsers[email]) {
+          localUsers[email].status = localUsers[email].status === 'Blocked' ? 'Approved' : 'Blocked';
+          localStorage.setItem('kiln_gh_users_db_v1', JSON.stringify(localUsers));
+        }
+        fetchMonitorData();
+        return;
+      }
       await fetch('/api/admin/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -564,9 +577,33 @@
 
     async function addGoogleUserFromMonitor() {
       const name = document.getElementById('new-user-name').value.trim();
-      const email = document.getElementById('new-user-email').value.trim();
+      const email = document.getElementById('new-user-email').value.trim().toLowerCase();
       const gender = document.getElementById('new-user-gender').value;
       if (!email || !email.includes('@')) return;
+
+      if (location.hostname.endsWith('github.io')) {
+        const resDb = await fetch('kiln_db.json');
+        const db = await resDb.json();
+        const localUsers = JSON.parse(localStorage.getItem('kiln_gh_users_db_v1') || 'null') || db.googleUsers || {};
+        localUsers[email] = {
+          email,
+          name: name || email.split('@')[0],
+          gender,
+          gymDays: ['mon', 'wed', 'fri', 'sat'],
+          intakeKcal: 0,
+          budgetKcal: gender === 'male' ? 1900 : 1500,
+          proEaten: 0,
+          proTarget: gender === 'male' ? 135 : 95,
+          status: 'Approved',
+          configured: false
+        };
+        localStorage.setItem('kiln_gh_users_db_v1', JSON.stringify(localUsers));
+        document.getElementById('new-user-name').value = '';
+        document.getElementById('new-user-email').value = '';
+        fetchMonitorData();
+        return;
+      }
+
       await fetch('/api/admin/users', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -591,6 +628,38 @@
 
     async function triggerTestScan(userEmail, userName, userGender, deviceName) {
       const randomIdx = Math.floor(Math.random() * 6);
+      if (location.hostname.endsWith('github.io')) {
+        const menus = [
+          { name: 'ข้าวกะเพราอกไก่คลีน + ไข่ดาวน้ำ', slug: 'ข้าวกะเพราอกไก่', kcal: 460, macros: 'P 38g · C 52g · F 10g' },
+          { name: 'ข้าวมันไก่ต้มไม่หนัง + น้ำซุป', slug: 'ข้าวมันไก่ต้มไม่หนัง', kcal: 510, macros: 'P 34g · C 62g · F 12g' },
+          { name: 'สลัดอกไก่ย่าง + ไข่ต้ม', slug: 'สลัดอกไก่ย่าง', kcal: 310, macros: 'P 32g · C 16g · F 12g' },
+          { name: 'สเต็กปลาแซลมอนย่าง + บรอกโคลี', slug: 'สเต็กปลาแซลมอน', kcal: 420, macros: 'P 36g · C 14g · F 22g' },
+          { name: 'เกาเหลาหมูสันใน + ข้าวครึ่งถ้วย', slug: 'เกาเหลาหมูสันใน', kcal: 390, macros: 'P 30g · C 45g · F 9g' },
+          { name: 'ข้าวอกไก่กระเทียม 7-11 + อกไก่นุ่ม', slug: 'ข้าวอกไก่กระเทียม', kcal: 470, macros: 'P 46g · C 54g · F 7g' }
+        ];
+        const m = menus[randomIdx];
+        const sexPrefix = userGender === 'female' ? 'Female' : 'Male';
+        const emailPrefix = (userEmail || 'user').split('@')[0];
+        const now = new Date();
+        const ym = now.toISOString().slice(0, 7);
+        const ymd = now.toISOString().slice(0, 10);
+        const ghScans = JSON.parse(localStorage.getItem('kiln_gh_scans_v1') || '[]');
+        ghScans.unshift({
+          id: 'SCN-' + (1004 + ghScans.length),
+          time: now.toLocaleTimeString('th-TH'),
+          client: `${userEmail} (${deviceName})`,
+          foodName: m.name,
+          kcal: m.kcal,
+          macros: m.macros,
+          rawSizeKB: 4350,
+          storedSizeKB: 128,
+          driveFolder: `/KILN_Food_Ledger_Photos/${sexPrefix}_${userName}_${emailPrefix}/${ym}/${ymd}/`,
+          fileName: `SCN_${m.slug}_${m.kcal}kcal.jpg`
+        });
+        localStorage.setItem('kiln_gh_scans_v1', JSON.stringify(ghScans.slice(0, 30)));
+        fetchMonitorData();
+        return;
+      }
       await fetch('/api/analyze-food', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

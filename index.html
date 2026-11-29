@@ -1641,56 +1641,132 @@
     }
 
     async function signInWithGoogleAccount(email, name) {
+      const cleanEmail = (email || '').trim().toLowerCase();
+      const cleanName = (name || cleanEmail.split('@')[0] || 'User').trim();
       const device = document.getElementById('phone-frame').classList.contains('s24-ultra') ? 'Galaxy S24 Ultra' : 'iPhone 17 Air';
-      try {
-        const res = await fetch('/api/auth/google', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email, name, device })
-        });
-        const data = await res.json();
-        if (!data.ok) {
-          document.getElementById('auth-error-msg').textContent = data.error || 'Sign-in error';
+      const isGitHubPages = location.hostname.endsWith('github.io');
+
+      // 1. Try local backend server first if not on GitHub Pages
+      if (!isGitHubPages) {
+        try {
+          const res = await fetch('/api/auth/google', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: cleanEmail, name: cleanName, device })
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.ok) {
+              applySignedInUserObject(data.user, data.isNewUser);
+              return;
+            } else if (data && data.error) {
+              document.getElementById('auth-error-msg').textContent = data.error;
+              return;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // 2. GitHub Pages / Standalone Engine (Reads per-Gmail profile from localStorage or kiln_db.json)
+      let allUsers = JSON.parse(localStorage.getItem('kiln_gh_users_db_v1') || 'null');
+      if (!allUsers) {
+        try {
+          const dbRes = await fetch('kiln_db.json');
+          if (dbRes.ok) {
+            const dbJson = await dbRes.json();
+            allUsers = dbJson.googleUsers || {};
+          }
+        } catch (e) {}
+      }
+      if (!allUsers) allUsers = {};
+
+      let isNew = false;
+      let u = allUsers[cleanEmail];
+      if (u) {
+        if (u.status === 'Blocked') {
+          document.getElementById('auth-error-msg').textContent = 'บัญชี Gmail นี้ถูกระงับสิทธิ์โดยผู้ดูแลระบบ';
           return;
         }
-        const u = data.user;
-        state.signedIn = true;
-        state.name = u.name;
-        state.gmail = u.email;
-        state.gender = u.gender;
-        state.age = u.age;
-        state.weight = u.weight;
-        state.height = u.height;
-        state.gymDays = u.gymDays || ['mon', 'tue', 'thu', 'sat'];
-        state.goalOffset = u.goalOffset;
-        state.bmr = u.bmr;
-        state.tdee = u.tdee;
-        state.budgetKcal = u.budgetKcal;
-        state.proTarget = u.proTarget;
-        state.carbTarget = u.carbTarget;
-        state.fatTarget = u.fatTarget;
-        state.hrZone = u.hrZone;
-        state.waterLiters = u.waterLiters || 1.5;
-        state.driveSubfolder = u.driveSubfolder;
-        state.checklist = u.checklist || state.checklist;
-        state.calendarEntries = u.calendarEntries || [];
-        recalculateTotalsFromEntries();
+        u.device = device;
+        u.lastLogin = new Date().toLocaleTimeString('th-TH');
+      } else {
+        isNew = true;
+        const emailPrefix = cleanEmail.split('@')[0];
+        const now = new Date();
+        const ym = now.toISOString().slice(0, 7);
+        const ymd = now.toISOString().slice(0, 10);
+        u = {
+          email: cleanEmail,
+          name: cleanName,
+          picture: cleanName[0].toUpperCase(),
+          gender: 'male',
+          age: 30,
+          weight: 70,
+          height: 172,
+          gymDays: ['mon', 'tue', 'thu', 'sat'],
+          goalOffset: -300,
+          bmr: 1650,
+          tdee: 2250,
+          budgetKcal: 1950,
+          proTarget: 140,
+          carbTarget: 195,
+          fatTarget: 60,
+          hrZone: '114–133',
+          intakeKcal: 0,
+          burnedKcal: 0,
+          proEaten: 0,
+          carbEaten: 0,
+          fatEaten: 0,
+          waterLiters: 0.5,
+          device,
+          status: 'Approved',
+          configured: false,
+          driveSubfolder: `/KILN_Food_Ledger_Photos/Male_${cleanName}_${emailPrefix}/${ym}/${ymd}/`,
+          lastLogin: now.toLocaleTimeString('th-TH'),
+          checklist: [
+            { name: 'Dumbbell Chest Press (สร้างอกแน่น)', meta: '4 sets × 10–12 reps · Rest 60s', done: false },
+            { name: 'Dumbbell Row / Lat Pulldown (สร้างหลังกว้าง)', meta: '4 sets × 12 reps · RPE 8', done: false },
+            { name: 'Dumbbell Shoulder Press (ปั้นไหล่กลม)', meta: '3 sets × 12 reps', done: false },
+            { name: 'Incline Treadmill Walk (ลีนไขมันหน้าท้อง)', meta: '25 min · Realfit HR Zone 2', done: false }
+          ],
+          calendarEntries: []
+        };
+      }
+      allUsers[cleanEmail] = u;
+      localStorage.setItem('kiln_gh_users_db_v1', JSON.stringify(allUsers));
+      applySignedInUserObject(u, isNew);
+    }
 
-        localStorage.setItem('kiln_google_user_state_v2', JSON.stringify(state));
-        checkGoogleAuthOverlay();
-        renderAll();
-        if (data.isNewUser || !u.configured) {
-          switchView('profile');
-        } else {
-          switchView('ledger');
-        }
-      } catch (e) {
-        state.signedIn = true;
-        state.name = name;
-        state.gmail = email;
-        localStorage.setItem('kiln_google_user_state_v2', JSON.stringify(state));
-        checkGoogleAuthOverlay();
-        renderAll();
+    function applySignedInUserObject(u, isNewUser) {
+      state.signedIn = true;
+      state.name = u.name;
+      state.gmail = u.email;
+      state.gender = u.gender || 'male';
+      state.age = u.age || 30;
+      state.weight = u.weight || 70;
+      state.height = u.height || 172;
+      state.gymDays = u.gymDays || ['mon', 'tue', 'thu', 'sat'];
+      state.goalOffset = u.goalOffset ?? -300;
+      state.bmr = u.bmr || 1650;
+      state.tdee = u.tdee || 2250;
+      state.budgetKcal = u.budgetKcal || 1950;
+      state.proTarget = u.proTarget || 140;
+      state.carbTarget = u.carbTarget || 195;
+      state.fatTarget = u.fatTarget || 60;
+      state.hrZone = u.hrZone || '114–133';
+      state.waterLiters = u.waterLiters || 1.5;
+      state.driveSubfolder = u.driveSubfolder;
+      state.checklist = u.checklist || state.checklist;
+      state.calendarEntries = u.calendarEntries || [];
+      recalculateTotalsFromEntries();
+
+      localStorage.setItem('kiln_google_user_state_v2', JSON.stringify(state));
+      checkGoogleAuthOverlay();
+      renderAll();
+      if (isNewUser || !u.configured) {
+        switchView('profile');
+      } else {
+        switchView('ledger');
       }
     }
 
@@ -1707,6 +1783,52 @@
     function saveState() {
       recalculateTotalsFromEntries();
       localStorage.setItem('kiln_google_user_state_v2', JSON.stringify(state));
+
+      // Also persist per-Gmail record in localStorage for GitHub Pages standalone mode
+      if (state.gmail) {
+        const allUsers = JSON.parse(localStorage.getItem('kiln_gh_users_db_v1') || '{}');
+        const sexPrefix = state.gender === 'female' ? 'Female' : 'Male';
+        const emailPrefix = state.gmail.split('@')[0];
+        const now = new Date();
+        const ym = now.toISOString().slice(0, 7);
+        const ymd = now.toISOString().slice(0, 10);
+        const subfolder = `/KILN_Food_Ledger_Photos/${sexPrefix}_${state.name || 'User'}_${emailPrefix}/${ym}/${ymd}/`;
+        state.driveSubfolder = subfolder;
+
+        allUsers[state.gmail] = {
+          ...(allUsers[state.gmail] || {}),
+          email: state.gmail,
+          name: state.name,
+          gender: state.gender,
+          age: state.age,
+          weight: state.weight,
+          height: state.height,
+          gymDays: state.gymDays,
+          goalOffset: state.goalOffset,
+          bmr: state.bmr,
+          tdee: state.tdee,
+          budgetKcal: state.budgetKcal,
+          proTarget: state.proTarget,
+          carbTarget: state.carbTarget,
+          fatTarget: state.fatTarget,
+          hrZone: state.hrZone,
+          waterLiters: state.waterLiters,
+          checklist: state.checklist,
+          calendarEntries: state.calendarEntries,
+          intakeKcal: state.intakeKcal,
+          burnedKcal: state.burnedKcal,
+          proEaten: state.proEaten,
+          carbEaten: state.carbEaten,
+          fatEaten: state.fatEaten,
+          configured: true,
+          status: (allUsers[state.gmail] && allUsers[state.gmail].status) || 'Approved',
+          driveSubfolder: subfolder
+        };
+        localStorage.setItem('kiln_gh_users_db_v1', JSON.stringify(allUsers));
+      }
+
+      if (location.hostname.endsWith('github.io')) return;
+
       fetch('/api/sync-client', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
