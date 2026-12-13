@@ -349,14 +349,47 @@ function recalculateTotalsForDay(ymd) {
 // ============================================================================
 // 4. REAL GOOGLE OAUTH 2.0 SIGN-IN (Google Identity Services)
 // ============================================================================
+function isInternalBypassEnabled() {
+  return Boolean(window.KILN_CONFIG && window.KILN_CONFIG.INTERNAL_TEST_BYPASS);
+}
+
 function updateOAuthSetupVisibility() {
   const card = document.getElementById('oauth-setup-card');
   const input = document.getElementById('oauth-client-id-input');
+  const bypassBtn = document.getElementById('internal-bypass-btn');
   const clientId = getGoogleClientId();
+  const bypass = isInternalBypassEnabled();
   if (input && clientId && !input.value) input.value = clientId;
-  if (card) {
-    card.classList.toggle('hidden', Boolean(clientId));
+  if (bypassBtn) {
+    bypassBtn.classList.toggle('hidden', !bypass);
   }
+  if (card) {
+    card.classList.toggle('hidden', Boolean(clientId) || bypass);
+  }
+}
+
+function enterInternalTestMode() {
+  sessionStorage.removeItem('kiln_signed_out_manual');
+  const testProfile = {
+    email: 'internal.test@kiln.local',
+    name: 'Tester',
+    picture: '',
+    isInternalTest: true
+  };
+  localStorage.setItem(STORAGE_ACTIVE_USER_KEY, JSON.stringify(testProfile));
+
+  const cachedRaw = localStorage.getItem(userStorageKey(testProfile.email));
+  const loaded = cachedRaw ? JSON.parse(cachedRaw) : createEmptyUserState(testProfile);
+  loaded.signedIn = true;
+  loaded.gmail = testProfile.email;
+  loaded.isInternalTest = true;
+  if (!loaded.name) loaded.name = testProfile.name;
+
+  state = loaded;
+  selectedYmd = getTodayYmd();
+  saveState();
+  renderAll();
+  switchView('ledger');
 }
 
 function toggleOAuthSetupCard() {
@@ -497,6 +530,7 @@ function signOutGoogle() {
   driveSyncStatus = 'disconnected';
   sessionStorage.removeItem('kiln_oauth_access_token');
   sessionStorage.removeItem('kiln_oauth_token_expiry');
+  sessionStorage.setItem('kiln_signed_out_manual', '1');
   localStorage.removeItem(STORAGE_ACTIVE_USER_KEY);
 
   state = createEmptyUserState();
@@ -518,6 +552,11 @@ function updateSyncBadgeUI() {
     updateCommitPhotoBtnLabel();
     return;
   }
+  if (state.isInternalTest && !hasValidDriveToken()) {
+    el.textContent = 'Internal Test';
+    updateCommitPhotoBtnLabel();
+    return;
+  }
   if (driveSyncStatus === 'syncing') {
     el.textContent = 'Syncing...';
   } else if (driveSyncStatus === 'synced' && hasValidDriveToken()) {
@@ -536,6 +575,9 @@ function updateSyncBadgeUI() {
 }
 
 function handleSyncBadgeClick() {
+  if (state.isInternalTest && !getGoogleClientId()) {
+    return;
+  }
   if (!hasValidDriveToken()) {
     startGoogleSignIn(false);
   } else {
@@ -1835,6 +1877,7 @@ function exportToGoogleCalendar() {
         loaded.signedIn = true;
         loaded.gmail = sess.email;
         loaded.picture = sess.picture || loaded.picture || '';
+        loaded.isInternalTest = Boolean(sess.isInternalTest || loaded.isInternalTest);
         if (!loaded.name) loaded.name = sess.name || '';
         state = loaded;
         if (hasValidDriveToken()) {
@@ -1842,6 +1885,9 @@ function exportToGoogleCalendar() {
         }
       }
     } catch (_) {}
+  } else if (isInternalBypassEnabled() && !sessionStorage.getItem('kiln_signed_out_manual')) {
+    enterInternalTestMode();
+    return;
   }
 
   renderAll();

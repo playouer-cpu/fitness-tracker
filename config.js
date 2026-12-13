@@ -15,5 +15,7 @@
 window.KILN_CONFIG = {
   GOOGLE_CLIENT_ID: "",
   DRIVE_ROOT_FOLDER: "KILN_Fitness_Tracker",
-  AI_PROXY_URL: ""
+  AI_PROXY_URL: "",
+  // โหมดทดสอบภายในชั่วคราว (ตั้งเป็น false เมื่อเชื่อม Backend Server จริงแล้ว)
+  INTERNAL_TEST_BYPASS: true
 };

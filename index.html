@@ -258,8 +258,9 @@
       line-height: 1.5;
     }
 
-    .auth-setup-card.hidden {
-      display: none;
+    .auth-setup-card.hidden,
+    .hidden {
+      display: none !important;
     }
 
     .google-btn:disabled {
@@ -1213,6 +1214,10 @@
             <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
           </svg>
           <span id="google-signin-btn-text">Continue with Google</span>
+        </button>
+
+        <button type="button" class="subtle-btn hidden" id="internal-bypass-btn" style="width:100%;padding:11px 14px;border-radius:var(--radius-md);background:var(--bg-surface);color:var(--accent-forest);font-weight:500;" onclick="enterInternalTestMode()">
+          เข้าใช้งานแบบทดสอบภายใน (Bypass Login ชั่วคราว)
         </button>
 
         <p id="auth-error-msg" style="font-size:11.5px;color:var(--accent-clay);text-align:center;min-height:16px;line-height:1.45;"></p>
