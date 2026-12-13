@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KILN Server Monitor — Google Users & Drive Folder Tree</title>
+  <title>KILN Drive & Account Console</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="config.js"></script>
   <style>
     :root {
       --bg-canvas: #ECEAE4;
@@ -258,14 +259,13 @@
     <div>
       <div class="eyebrow">
         <span class="live-dot"></span>
-        <span>KILN Backend Console · Google Sign-In & Drive Folder Manager</span>
+        <span>KILN Console · Real Google OAuth 2.0 & Google Drive Sync</span>
       </div>
-      <h1 class="title">Server, Google Users & Drive Folder Monitor</h1>
+      <h1 class="title">Google Account & Drive Storage Console</h1>
     </div>
     <div style="display:flex;gap:8px;align-items:center;">
       <button class="btn" onclick="toggleTheme()">Day / Night</button>
-      <a href="google-drive-webhook.gs" target="_blank" class="btn">ดูโค้ด Google Drive Script (.gs)</a>
-      <a href="https://drive.google.com" target="_blank" class="btn">Open Google Drive ↗</a>
+      <a href="https://drive.google.com" target="_blank" rel="noopener" class="btn">Open Google Drive ↗</a>
       <a href="index.html" class="btn primary">← เปิดหน้าแอปมือถือ (Client UI)</a>
     </div>
   </header>
@@ -274,143 +274,101 @@
   <section class="grid-4">
     <div class="card">
       <div class="card-head">
-        <span class="section-label">Server Status</span>
-        <span class="tag">ONLINE</span>
+        <span class="section-label">OAuth Status</span>
+        <span class="tag" id="kpi-oauth-tag">Checking</span>
       </div>
-      <div class="metric-val mono" id="kpi-uptime">00:00:10</div>
-      <div class="metric-sub">Auth: <strong>Google Sign-In (Gmail)</strong></div>
+      <div class="metric-val mono" id="kpi-oauth-state">-</div>
+      <div class="metric-sub" id="kpi-oauth-sub">Google Identity Services (GIS)</div>
     </div>
 
     <div class="card">
       <div class="card-head">
-        <span class="section-label">Registered Google Users</span>
-        <span class="tag" id="kpi-users-tag">2 Accounts</span>
+        <span class="section-label">Signed-In Account</span>
+        <span class="tag" id="kpi-users-tag">Google</span>
       </div>
-      <div class="metric-val mono" id="kpi-users-count">2</div>
-      <div class="metric-sub">แต่ละ Gmail มีโปรไฟล์ & โฟลเดอร์ Drive แยกกัน</div>
+      <div class="metric-val" id="kpi-user-name" style="font-size:20px;">Not Signed In</div>
+      <div class="metric-sub mono" id="kpi-user-email">กรุณาเข้าสู่ระบบในหน้าแอปหลัก</div>
     </div>
 
     <div class="card">
       <div class="card-head">
-        <span class="section-label">Google Drive Quota</span>
-        <span class="tag">15 GB Cloud</span>
+        <span class="section-label">Drive Root Folder</span>
+        <span class="tag">drive.file</span>
       </div>
-      <div class="metric-val mono"><span id="kpi-storage-used">0.41</span> <span style="font-size:14px;color:var(--text-secondary)">MB / 15 GB</span></div>
-      <div class="metric-sub">Root: <strong class="mono" id="kpi-drive-root">/KILN_Food_Ledger_Photos</strong></div>
+      <div class="metric-val mono" id="kpi-drive-root" style="font-size:18px;">/KILN_Fitness_Tracker</div>
+      <div class="metric-sub">ไฟล์ข้อมูลหลัก: <strong class="mono">kiln_data.json</strong></div>
     </div>
 
     <div class="card">
       <div class="card-head">
-        <span class="section-label">Total Photos in Drive</span>
-        <span class="tag mono">97% Compressed</span>
+        <span class="section-label">Uploaded Food Photos</span>
+        <span class="tag mono" id="kpi-img-size">0 KB</span>
       </div>
-      <div class="metric-val mono" id="kpi-img-count">3</div>
-      <div class="metric-sub">Saved Raw Bandwidth: <strong class="mono" id="kpi-saved-mb">14.4 MB</strong></div>
+      <div class="metric-val mono" id="kpi-img-count">0</div>
+      <div class="metric-sub">บันทึกลง Google Drive ของบัญชีที่ล็อกอิน</div>
     </div>
   </section>
 
-  <!-- Google Users Access Control & Google Drive Folder Tree -->
+  <!-- Google OAuth Client ID Config & Drive Folder Tree -->
   <section class="grid-2">
-
-    <!-- 1. Google Users Management (Approve / Block / Pre-add Gmail) -->
     <div class="card">
       <div class="card-head">
         <div>
-          <span class="section-label">Google Accounts (Gmail) & Access Control</span>
-          <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">จัดการบัญชี Gmail ที่เข้าใช้งานแอป ดูแคลอรีรายคน หรือกดระงับสิทธิ์ (Approve / Block)</p>
+          <span class="section-label">Google OAuth 2.0 Client ID Configuration</span>
+          <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">ตั้งค่า OAuth Web Client ID เพื่อใช้ปุ่ม Continue with Google จริงบน GitHub Pages และ Localhost</p>
         </div>
       </div>
 
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Google Account (Gmail)</th>
-              <th>Sex / Gym</th>
-              <th>Daily Energy</th>
-              <th>Status</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="users-tbody"></tbody>
-        </table>
-      </div>
-
-      <!-- Add / Whitelist New Gmail Account -->
-      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-hairline);display:grid;grid-template-columns:1fr 1.3fr 0.8fr auto;gap:8px;align-items:end;">
+      <div style="display:flex;flex-direction:column;gap:10px;">
         <div>
-          <label class="section-label" style="font-size:9.5px;display:block;margin-bottom:4px;">Name</label>
-          <input type="text" id="new-user-name" class="clean-input" placeholder="เช่น النัท / แอน" />
+          <label class="section-label" style="font-size:9.5px;display:block;margin-bottom:4px;">Google OAuth Web Client ID</label>
+          <input type="text" id="cfg-client-id" class="clean-input mono" placeholder="xxxxxxxxxxxx-xxxxxxxxxxxxxxxx.apps.googleusercontent.com" />
         </div>
-        <div>
-          <label class="section-label" style="font-size:9.5px;display:block;margin-bottom:4px;">Gmail Address</label>
-          <input type="email" id="new-user-email" class="clean-input mono" placeholder="friend@gmail.com" />
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button class="btn primary" onclick="saveClientIdLocal()">บันทึกใน Browser นี้</button>
+          <button class="btn" onclick="clearClientIdLocal()">ล้างค่าใน Browser</button>
+          <span id="cfg-save-status" class="mono" style="font-size:11px;color:var(--accent-forest);"></span>
         </div>
-        <div>
-          <label class="section-label" style="font-size:9.5px;display:block;margin-bottom:4px;">Sex</label>
-          <select id="new-user-gender" class="clean-input">
-            <option value="male">Male (ชาย)</option>
-            <option value="female">Female (หญิง)</option>
-          </select>
+        <div style="padding:12px;border-radius:var(--radius-sm);background:var(--bg-app);border:1px solid var(--border-hairline);font-size:11.5px;color:var(--text-secondary);line-height:1.6;">
+          <strong>Authorized JavaScript origins ที่ต้องใส่ใน Google Cloud Console:</strong><br/>
+          <span class="mono">• https://playouer-cpu.github.io</span><br/>
+          <span class="mono">• http://localhost:8088</span><br/>
+          <span style="font-size:11px;">สำหรับใช้งานถาวรบนทุกเครื่อง ให้นำ Client ID ไปใส่ในไฟล์ <strong class="mono">config.js</strong> แล้ว push ขึ้น GitHub</span>
         </div>
-        <button class="btn primary" style="padding:9px 12px;" onclick="addGoogleUserFromMonitor()">+ เพิ่ม Gmail</button>
       </div>
     </div>
 
-    <!-- 2. Google Drive Folder Tree -->
     <div class="card">
       <div class="card-head">
         <div>
-          <span class="section-label">Google Drive Folder Tree (แยกตาม Gmail ➡️ เดือน ➡️ วันที่)</span>
-          <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">โครงสร้างโฟลเดอร์ที่ถูกสร้างอัตโนมัติใน Google Drive ของคุณสำหรับแต่ละ Gmail</p>
+          <span class="section-label">Google Drive Folder Structure</span>
+          <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">โครงสร้างโฟลเดอร์ที่แอปสร้างอัตโนมัติใน Google Drive ส่วนตัวของผู้ใช้</p>
         </div>
       </div>
-
       <div class="folder-tree mono" id="drive-folder-tree"></div>
-
-      <!-- Google Drive Account & Root Folder Config -->
-      <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border-hairline);display:grid;grid-template-columns:1fr 1fr 1.3fr auto;gap:8px;align-items:end;">
-        <div>
-          <label class="section-label" style="font-size:9.5px;display:block;margin-bottom:4px;">Owner Gmail</label>
-          <input type="email" id="gd-email" class="clean-input" placeholder="you@gmail.com" />
-        </div>
-        <div>
-          <label class="section-label" style="font-size:9.5px;display:block;margin-bottom:4px;">Root Folder</label>
-          <input type="text" id="gd-root" class="clean-input mono" placeholder="KILN_Food_Ledger_Photos" />
-        </div>
-        <div>
-          <label class="section-label" style="font-size:9.5px;display:block;margin-bottom:4px;">Apps Script Webhook</label>
-          <input type="text" id="gd-webhook" class="clean-input mono" placeholder="https://script.google.com/macros/s/..." />
-        </div>
-        <button class="btn primary" style="padding:9px 12px;" onclick="saveGDriveConfig()">Save</button>
-      </div>
     </div>
   </section>
 
-  <!-- Live Server Photo Scan Log -->
+  <!-- Real Photo Upload Log -->
   <section class="card">
     <div class="card-head">
       <div>
-        <span class="section-label">Live Photo Upload & Folder Routing Log</span>
-        <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">ตรวจสอบว่ารูปอาหารที่แต่ละ Gmail อัปโหลดถูกส่งไปที่โฟลเดอร์ไหนใน Google Drive ของคุณ</p>
+        <span class="section-label">Google Drive Uploaded Photos</span>
+        <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">รายการรูปอาหารจริงที่อัปโหลดจากบัญชี Google ที่ล็อกอินอยู่ในปัจจุบัน</p>
       </div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn" onclick="triggerTestScan('boss.condo@gmail.com', 'Boss', 'male', 'iPhone 17 Air')">+ จำลองอัปโหลด (boss.condo@gmail.com)</button>
-        <button class="btn primary" onclick="triggerTestScan('fan.condo@gmail.com', 'Fan', 'female', 'Galaxy S24 Ultra')">+ จำลองอัปโหลด (fan.condo@gmail.com)</button>
-      </div>
+      <button class="btn" onclick="renderConsole()">Refresh ↻</button>
     </div>
 
     <div style="overflow-x:auto;">
       <table>
         <thead>
           <tr>
-            <th>Scan ID</th>
-            <th>Time</th>
-            <th>Google Account (Client)</th>
+            <th>Date / Time</th>
             <th>Menu & Macros</th>
-            <th>Google Drive Folder Path</th>
-            <th>Saved File Name</th>
+            <th>Google Drive Folder</th>
+            <th>File Name</th>
             <th>Size</th>
+            <th>Drive Link</th>
           </tr>
         </thead>
         <tbody id="logs-tbody" class="mono"></tbody>
@@ -419,8 +377,6 @@
   </section>
 
   <script>
-    let inputsInitialized = false;
-
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -434,249 +390,123 @@
       document.documentElement.classList.toggle('dark-theme');
     }
 
-    function formatUptime(sec) {
-      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
-      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      return `${h}:${m}:${s}`;
+    function getClientId() {
+      const fromConfig = (window.KILN_CONFIG && window.KILN_CONFIG.GOOGLE_CLIENT_ID || '').trim();
+      if (fromConfig) return { value: fromConfig, source: 'config.js' };
+      const fromLocal = (localStorage.getItem('kiln_google_client_id') || '').trim();
+      if (fromLocal) return { value: fromLocal, source: 'localStorage' };
+      return { value: '', source: 'none' };
     }
 
-    async function fetchMonitorData() {
-      let d = null;
-      try {
-        const res = await fetch('/api/monitor');
-        if (res.ok) d = await res.json();
-      } catch (e) {}
+    function saveClientIdLocal() {
+      const val = document.getElementById('cfg-client-id').value.trim();
+      const status = document.getElementById('cfg-save-status');
+      if (!val || !val.includes('.apps.googleusercontent.com')) {
+        status.style.color = 'var(--accent-clay)';
+        status.textContent = 'Client ID ต้องลงท้ายด้วย .apps.googleusercontent.com';
+        return;
+      }
+      localStorage.setItem('kiln_google_client_id', val);
+      status.style.color = 'var(--accent-forest)';
+      status.textContent = 'Saved ✓';
+      renderConsole();
+    }
 
-      // Fallback to kiln_db.json + localStorage when hosted on GitHub Pages
-      if (!d || !d.ok) {
-        try {
-          const resDb = await fetch('kiln_db.json');
-          const db = await resDb.json();
-          const ghScans = JSON.parse(localStorage.getItem('kiln_gh_scans_v1') || '[]');
-          const localUsersMap = JSON.parse(localStorage.getItem('kiln_gh_users_db_v1') || 'null');
-          const mergedUsersMap = { ...(db.googleUsers || {}), ...(localUsersMap || {}) };
-          d = {
-            ok: true,
-            uptimeSeconds: Math.floor(performance.now() / 1000),
-            storagePolicy: db.storagePolicy || 'gdrive_offload',
-            maxStorageMB: db.maxStorageMB || 15360,
-            usedStorageBytes: (db.usedStorageBytes || 430080) + ghScans.length * 131072,
-            storedImagesCount: (db.storedImagesCount || 3) + ghScans.length,
-            totalBytesSaved: (db.totalBytesSaved || 14400000) + ghScans.length * 4200000,
-            gdriveConfig: db.gdriveConfig,
-            driveFolders: Object.values(db.driveFolders || {}),
-            googleUsers: Object.values(mergedUsersMap),
-            scanLogs: [...ghScans, ...(db.scanLogs || [])]
-          };
-        } catch (err) {
-          return;
-        }
+    function clearClientIdLocal() {
+      localStorage.removeItem('kiln_google_client_id');
+      document.getElementById('cfg-client-id').value = '';
+      document.getElementById('cfg-save-status').textContent = 'Cleared';
+      renderConsole();
+    }
+
+    function renderConsole() {
+      const rootFolder = (window.KILN_CONFIG && window.KILN_CONFIG.DRIVE_ROOT_FOLDER) || 'KILN_Fitness_Tracker';
+      document.getElementById('kpi-drive-root').textContent = '/' + rootFolder;
+
+      const cid = getClientId();
+      const inputEl = document.getElementById('cfg-client-id');
+      if (!inputEl.value && cid.value) inputEl.value = cid.value;
+
+      const oauthTag = document.getElementById('kpi-oauth-tag');
+      const oauthState = document.getElementById('kpi-oauth-state');
+      const oauthSub = document.getElementById('kpi-oauth-sub');
+      if (cid.value) {
+        oauthTag.textContent = 'READY';
+        oauthTag.classList.remove('blocked');
+        oauthState.textContent = 'Configured';
+        oauthSub.textContent = `Source: ${cid.source}`;
+      } else {
+        oauthTag.textContent = 'SETUP NEEDED';
+        oauthTag.classList.add('blocked');
+        oauthState.textContent = 'No Client ID';
+        oauthSub.textContent = 'กรุณาใส่ OAuth Web Client ID ด้านล่าง';
       }
 
-      try {
+      const activeRaw = localStorage.getItem('kiln_active_google_user_v3');
+      let userData = null;
+      if (activeRaw) {
+        try {
+          const sess = JSON.parse(activeRaw);
+          if (sess && sess.email) {
+            const cached = localStorage.getItem('kiln_user_data_v3_' + sess.email.toLowerCase());
+            userData = cached ? JSON.parse(cached) : { name: sess.name, gmail: sess.email, driveUploads: [], calendarEntries: [] };
+          }
+        } catch (_) {}
+      }
 
-        document.getElementById('kpi-uptime').textContent = formatUptime(d.uptimeSeconds);
-        const usedMB = (d.usedStorageBytes / (1024 * 1024)).toFixed(2);
-        document.getElementById('kpi-storage-used').textContent = usedMB;
-        document.getElementById('kpi-img-count').textContent = d.storedImagesCount;
-        document.getElementById('kpi-saved-mb').textContent = (d.totalBytesSaved / (1024 * 1024)).toFixed(1) + ' MB';
+      if (userData && userData.gmail) {
+        document.getElementById('kpi-user-name').textContent = userData.name || userData.gmail;
+        document.getElementById('kpi-user-email').textContent = userData.gmail;
+        document.getElementById('kpi-users-tag').textContent = 'Signed In';
+      } else {
+        document.getElementById('kpi-user-name').textContent = 'Not Signed In';
+        document.getElementById('kpi-user-email').textContent = 'ยังไม่ได้เข้าสู่ระบบด้วย Google';
+        document.getElementById('kpi-users-tag').textContent = 'Offline';
+      }
 
-        const users = d.googleUsers || [];
-        document.getElementById('kpi-users-count').textContent = users.length;
-        document.getElementById('kpi-users-tag').textContent = `${users.length} Gmail Accounts`;
+      const uploads = (userData && Array.isArray(userData.driveUploads)) ? userData.driveUploads : [];
+      const totalKB = uploads.reduce((acc, u) => acc + (Number(u.sizeKB) || 0), 0);
+      document.getElementById('kpi-img-count').textContent = uploads.length;
+      document.getElementById('kpi-img-size').textContent = `${totalKB} KB`;
 
-        const rootName = (d.gdriveConfig && d.gdriveConfig.rootFolder) || 'KILN_Food_Ledger_Photos';
-        document.getElementById('kpi-drive-root').textContent = '/' + rootName;
+      const now = new Date();
+      const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const ymd = `${ym}-${String(now.getDate()).padStart(2, '0')}`;
 
-        if (d.gdriveConfig && !inputsInitialized) {
-          document.getElementById('gd-email').value = d.gdriveConfig.accountEmail || '';
-          document.getElementById('gd-root').value = d.gdriveConfig.rootFolder || '';
-          document.getElementById('gd-webhook').value = d.gdriveConfig.webhookUrl || '';
-          inputsInitialized = true;
-        }
-
-        // Render Google Users Table
-        document.getElementById('users-tbody').innerHTML = users.map(u => {
-          const isBlocked = u.status === 'Blocked';
-          return `
-            <tr>
-              <td>
-                <strong>${escapeHtml(u.name)}</strong><br/>
-                <span class="mono" style="font-size:11px;color:var(--text-secondary);">${escapeHtml(u.email)}</span>
-              </td>
-              <td class="mono">${escapeHtml(u.gender)} · ${(u.gymDays || []).length}d</td>
-              <td class="mono">${Number(u.intakeKcal) || 0} / ${Number(u.budgetKcal) || 0} kcal<br/><span style="font-size:10.5px;color:var(--text-secondary);">P ${Number(u.proEaten) || 0}/${Number(u.proTarget) || 0}g</span></td>
-              <td><span class="tag ${isBlocked ? 'blocked' : ''}">${escapeHtml(u.status)}</span></td>
-              <td>
-                <button class="btn" style="padding:4px 8px;font-size:11px;" onclick="toggleUserAccess('${escapeHtml(u.email)}')">
-                  ${isBlocked ? 'Approve' : 'Block'}
-                </button>
-              </td>
-            </tr>
-          `;
-        }).join('');
-
-        // Render Google Drive Folder Tree
-        const treeEl = document.getElementById('drive-folder-tree');
-        const folders = d.driveFolders || [];
-        treeEl.innerHTML = `
-          <div style="font-size:12px;font-weight:600;color:var(--accent-forest);">
-            📁 Google Drive / ${escapeHtml(rootName)}
+      document.getElementById('drive-folder-tree').innerHTML = `
+        <div style="font-size:12px;font-weight:600;color:var(--accent-forest);">
+          📁 My Drive / ${escapeHtml(rootFolder)}
+        </div>
+        <div class="tree-node" style="margin-left:14px;">
+          <div style="font-size:11.5px;">├── 📄 <strong>kiln_data.json</strong> <span style="color:var(--text-secondary);">(Profile, Daily Ledger, Water, Checklist)</span></div>
+          <div style="font-size:11.5px;">└── 📁 <strong>Photos</strong> / 📁 ${ym} / 📁 ${ymd}</div>
+          <div style="font-size:10.5px;color:var(--text-secondary);padding-left:18px;">
+            └── ${uploads.length > 0 ? `ล่าสุด: ${escapeHtml(uploads[0].fileName)}` : '(ยังไม่มีรูปที่อัปโหลด)'}
           </div>
-          ${folders.map(f => `
-            <div class="tree-node" style="margin-left:14px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;">
-                <strong>├── 📁 ${escapeHtml(f.userFolder)} / 📁 ${escapeHtml(f.monthFolder)} / 📁 ${escapeHtml(f.dateFolder)}</strong>
-                <span class="tag">${Number(f.filesCount) || 0} รูป (${Number(f.totalKB) || 0} KB)</span>
-              </div>
-              <div style="font-size:10.5px;color:var(--text-secondary);padding-left:18px;">
-                └── 📧 ${escapeHtml(f.email || '')} · ล่าสุด: ${escapeHtml(f.lastFile)}
-              </div>
-            </div>
-          `).join('')}
-        `;
+        </div>
+      `;
 
-        // Logs Table
-        document.getElementById('logs-tbody').innerHTML = d.scanLogs.map(l => `
+      const tbody = document.getElementById('logs-tbody');
+      if (uploads.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-secondary);padding:20px;font-family:'DM Sans','IBM Plex Sans Thai',sans-serif;">ยังไม่มีประวัติการอัปโหลดรูปอาหารเข้า Google Drive</td></tr>`;
+      } else {
+        tbody.innerHTML = uploads.map((u) => `
           <tr>
-            <td>${escapeHtml(l.id)}</td>
-            <td>${escapeHtml(l.time)}</td>
-            <td style="font-family:'DM Sans',sans-serif;">${escapeHtml(l.client)}</td>
+            <td>${escapeHtml(u.ymd)} ${escapeHtml(u.time)}</td>
             <td style="font-family:'IBM Plex Sans Thai',sans-serif;">
-              <strong>${escapeHtml(l.foodName)}</strong><br/>
-              <span class="mono" style="font-size:11px;color:var(--text-secondary);">${Number(l.kcal) || 0} kcal · ${escapeHtml(l.macros)}</span>
+              <strong>${escapeHtml(u.foodName)}</strong><br/>
+              <span class="mono" style="font-size:11px;color:var(--text-secondary);">${Number(u.kcal) || 0} kcal · ${escapeHtml(u.macros)}</span>
             </td>
-            <td style="color:var(--accent-forest);font-weight:500;">${escapeHtml(l.driveFolder)}</td>
-            <td style="font-family:'IBM Plex Sans Thai','JetBrains Mono',sans-serif;">${escapeHtml(l.fileName)}</td>
-            <td><strong>${Number(l.storedSizeKB) || 0} KB</strong></td>
+            <td style="color:var(--accent-forest);">${escapeHtml(u.driveFolder)}</td>
+            <td>${escapeHtml(u.fileName)}</td>
+            <td><strong>${Number(u.sizeKB) || 0} KB</strong></td>
+            <td>${u.webViewLink ? `<a href="${escapeHtml(u.webViewLink)}" target="_blank" rel="noopener" class="btn" style="padding:4px 8px;font-size:11px;">Open ↗</a>` : '-'}</td>
           </tr>
         `).join('');
-      } catch (e) {}
-    }
-
-    async function toggleUserAccess(email) {
-      if (location.hostname.endsWith('github.io')) {
-        const resDb = await fetch('kiln_db.json');
-        const db = await resDb.json();
-        const localUsers = JSON.parse(localStorage.getItem('kiln_gh_users_db_v1') || 'null') || db.googleUsers || {};
-        if (localUsers[email]) {
-          localUsers[email].status = localUsers[email].status === 'Blocked' ? 'Approved' : 'Blocked';
-          localStorage.setItem('kiln_gh_users_db_v1', JSON.stringify(localUsers));
-        }
-        fetchMonitorData();
-        return;
       }
-      await fetch('/api/admin/users', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'toggle_status', email })
-      });
-      fetchMonitorData();
     }
 
-    async function addGoogleUserFromMonitor() {
-      const name = document.getElementById('new-user-name').value.trim();
-      const email = document.getElementById('new-user-email').value.trim().toLowerCase();
-      const gender = document.getElementById('new-user-gender').value;
-      if (!email || !email.includes('@')) return;
-
-      if (location.hostname.endsWith('github.io')) {
-        const resDb = await fetch('kiln_db.json');
-        const db = await resDb.json();
-        const localUsers = JSON.parse(localStorage.getItem('kiln_gh_users_db_v1') || 'null') || db.googleUsers || {};
-        localUsers[email] = {
-          email,
-          name: name || email.split('@')[0],
-          gender,
-          gymDays: ['mon', 'wed', 'fri', 'sat'],
-          intakeKcal: 0,
-          budgetKcal: gender === 'male' ? 1900 : 1500,
-          proEaten: 0,
-          proTarget: gender === 'male' ? 135 : 95,
-          status: 'Approved',
-          configured: false
-        };
-        localStorage.setItem('kiln_gh_users_db_v1', JSON.stringify(localUsers));
-        document.getElementById('new-user-name').value = '';
-        document.getElementById('new-user-email').value = '';
-        fetchMonitorData();
-        return;
-      }
-
-      await fetch('/api/admin/users', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'add_user', name, email, gender })
-      });
-      document.getElementById('new-user-name').value = '';
-      document.getElementById('new-user-email').value = '';
-      fetchMonitorData();
-    }
-
-    async function saveGDriveConfig() {
-      const email = document.getElementById('gd-email').value.trim();
-      const rootFolder = document.getElementById('gd-root').value.trim() || 'KILN_Food_Ledger_Photos';
-      const webhookUrl = document.getElementById('gd-webhook').value.trim();
-      await fetch('/api/storage-policy', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'save_gdrive', email, rootFolder, webhookUrl })
-      });
-      fetchMonitorData();
-    }
-
-    async function triggerTestScan(userEmail, userName, userGender, deviceName) {
-      const randomIdx = Math.floor(Math.random() * 6);
-      if (location.hostname.endsWith('github.io')) {
-        const menus = [
-          { name: 'ข้าวกะเพราอกไก่คลีน + ไข่ดาวน้ำ', slug: 'ข้าวกะเพราอกไก่', kcal: 460, macros: 'P 38g · C 52g · F 10g' },
-          { name: 'ข้าวมันไก่ต้มไม่หนัง + น้ำซุป', slug: 'ข้าวมันไก่ต้มไม่หนัง', kcal: 510, macros: 'P 34g · C 62g · F 12g' },
-          { name: 'สลัดอกไก่ย่าง + ไข่ต้ม', slug: 'สลัดอกไก่ย่าง', kcal: 310, macros: 'P 32g · C 16g · F 12g' },
-          { name: 'สเต็กปลาแซลมอนย่าง + บรอกโคลี', slug: 'สเต็กปลาแซลมอน', kcal: 420, macros: 'P 36g · C 14g · F 22g' },
-          { name: 'เกาเหลาหมูสันใน + ข้าวครึ่งถ้วย', slug: 'เกาเหลาหมูสันใน', kcal: 390, macros: 'P 30g · C 45g · F 9g' },
-          { name: 'ข้าวอกไก่กระเทียม 7-11 + อกไก่นุ่ม', slug: 'ข้าวอกไก่กระเทียม', kcal: 470, macros: 'P 46g · C 54g · F 7g' }
-        ];
-        const m = menus[randomIdx];
-        const sexPrefix = userGender === 'female' ? 'Female' : 'Male';
-        const emailPrefix = (userEmail || 'user').split('@')[0];
-        const now = new Date();
-        const ym = now.toISOString().slice(0, 7);
-        const ymd = now.toISOString().slice(0, 10);
-        const ghScans = JSON.parse(localStorage.getItem('kiln_gh_scans_v1') || '[]');
-        ghScans.unshift({
-          id: 'SCN-' + (1004 + ghScans.length),
-          time: now.toLocaleTimeString('th-TH'),
-          client: `${userEmail} (${deviceName})`,
-          foodName: m.name,
-          kcal: m.kcal,
-          macros: m.macros,
-          rawSizeKB: 4350,
-          storedSizeKB: 128,
-          driveFolder: `/KILN_Food_Ledger_Photos/${sexPrefix}_${userName}_${emailPrefix}/${ym}/${ymd}/`,
-          fileName: `SCN_${m.slug}_${m.kcal}kcal.jpg`
-        });
-        localStorage.setItem('kiln_gh_scans_v1', JSON.stringify(ghScans.slice(0, 30)));
-        fetchMonitorData();
-        return;
-      }
-      await fetch('/api/analyze-food', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          presetIndex: randomIdx,
-          portion: 'normal',
-          userEmail,
-          userName,
-          userGender,
-          deviceName
-        })
-      });
-      fetchMonitorData();
-    }
-
-    fetchMonitorData();
-    setInterval(fetchMonitorData, 2000);
+    renderConsole();
   </script>
 </body>
 </html>

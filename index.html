@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="config.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg-canvas: #ECEAE4;
@@ -233,6 +235,131 @@
       font-size: 13px;
       font-weight: 600;
       flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .auth-setup-card {
+      padding: 14px;
+      border-radius: var(--radius-md);
+      border: 1px dashed var(--border-hairline);
+      background: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .auth-setup-card.hidden {
+      display: none;
+    }
+
+    .google-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+
+    .sync-pill.synced {
+      color: var(--accent-forest);
+      border-color: var(--accent-forest-soft);
+      background: var(--accent-forest-soft);
+    }
+
+    .sync-pill.warn {
+      color: var(--accent-clay);
+      border-color: rgba(200, 109, 81, 0.35);
+    }
+
+    .photo-preview-box {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-app);
+    }
+
+    .photo-preview-box.has-photo {
+      display: flex;
+    }
+
+    .photo-preview-thumb {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .drive-link-tag {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 10px;
+      color: var(--accent-forest);
+      text-decoration: none;
+    }
+
+    .drive-link-tag:hover {
+      text-decoration: underline;
+    }
+
+    .ai-badge {
+      display: inline-block;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-size: 9.5px;
+      background: var(--accent-forest-soft);
+      color: var(--accent-forest);
+      font-weight: 500;
+    }
+
+    .ai-result-card {
+      padding: 12px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ai-result-card.rejected {
+      border-color: var(--accent-clay);
+      background: rgba(200, 109, 81, 0.08);
+    }
+
+    .ai-result-card.verified {
+      border-color: var(--accent-forest);
+      background: var(--accent-forest-soft);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .topbar {
@@ -323,21 +450,67 @@
       font-weight: 500;
     }
 
+    .week-strip-wrap {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 12px 12px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .week-nav-btn {
+      width: 24px;
+      height: 36px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 16px;
+      cursor: pointer;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .week-nav-btn:hover:not(:disabled) {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+    }
+
+    .week-nav-btn:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
     .week-strip {
+      flex: 1;
       display: grid;
       grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      padding: 0 24px 16px;
-      border-bottom: 1px solid var(--border-hairline);
+      gap: 2px;
     }
 
     .day-pill {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 6px 0;
+      padding: 6px 0 4px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
       border-radius: var(--radius-sm);
       cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .day-pill:hover:not(:disabled) {
+      background: var(--bg-subtle);
+    }
+
+    .day-pill:disabled,
+    .day-pill.future {
+      opacity: 0.35;
+      cursor: not-allowed;
     }
 
     .day-pill .dow {
@@ -345,7 +518,7 @@
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
 
     .day-pill .dom {
@@ -358,6 +531,12 @@
       align-items: center;
       justify-content: center;
       border-radius: 50%;
+    }
+
+    .day-pill.is-today:not(.active) .dom {
+      border: 1.5px solid var(--accent-forest);
+      color: var(--accent-forest);
+      font-weight: 600;
     }
 
     .day-pill.active .dow {
@@ -376,20 +555,36 @@
       border-radius: 50%;
       background-color: var(--accent-forest);
       margin-top: 4px;
-      opacity: 0.7;
+      opacity: 0.85;
     }
 
     .day-pill.empty .dot {
       background-color: transparent;
     }
 
+    .today-jump-btn {
+      display: none;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--accent-forest);
+      font-size: 9.5px;
+      font-family: inherit;
+      cursor: pointer;
+      vertical-align: middle;
+    }
+
+    .today-jump-btn.visible {
+      display: inline-block;
+    }
+
     .content {
       flex: 1;
       overflow-y: auto;
-      padding: 18px 24px 104px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+      padding: 18px 24px 128px;
+      display: block;
       scrollbar-width: none;
     }
     .content::-webkit-scrollbar {
@@ -400,6 +595,7 @@
       display: flex;
       flex-direction: column;
       gap: 16px;
+      padding-bottom: 24px;
     }
 
     .view-section.hidden {
@@ -834,6 +1030,11 @@
       font-weight: 600;
     }
 
+    .cal-cell.future {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
     .cal-dots {
       display: flex;
       gap: 3px;
@@ -949,7 +1150,7 @@
 
     .type-selector {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+      grid-template-columns: 1fr 1fr;
       gap: 6px;
       margin-bottom: 12px;
     }
@@ -991,91 +1192,85 @@
 
   <div class="phone-frame" id="phone-frame">
 
-    <!-- GOOGLE SIGN-IN OVERLAY SCREEN -->
-    <div class="auth-overlay hidden" id="auth-overlay">
+    <!-- GOOGLE SIGN-IN OVERLAY SCREEN (Real Google OAuth 2.0) -->
+    <div class="auth-overlay" id="auth-overlay">
       <div>
         <span class="date-eyebrow">KILN · Condo Fitness & Nutrition</span>
         <h1 style="font-size:28px;font-weight:500;letter-spacing:-0.03em;margin-top:6px;line-height:1.15;">
           Daily Ledger &<br/>Movement System
         </h1>
-        <p style="font-size:13px;color:var(--text-secondary);margin-top:10px;line-height:1.5;">
-          เข้าสู่ระบบด้วยบัญชี <strong>Google (Gmail)</strong> เพื่อซิงค์ตารางแคลอรี ตารางฟิตเนสคอนโด ปฏิทิน และอัปโหลดรูปอาหารแยกโฟลเดอร์เข้า Google Drive อัตโนมัติ
+        <p style="font-size:13px;color:var(--text-secondary);margin-top:10px;line-height:1.55;">
+          เข้าสู่ระบบด้วยบัญชี <strong>Google</strong> ของคุณโดยตรง เพื่อบันทึกแคลอรี ตารางฟิตเนส และซิงค์ข้อมูลพร้อมรูปอาหารลง <strong>Google Drive</strong> ส่วนตัวของคุณอัตโนมัติ
         </p>
       </div>
 
-      <div style="display:flex;flex-direction:column;gap:12px;">
-        <span class="section-label">Choose Google Account (Quick Sign-In)</span>
-
-        <button type="button" class="account-chip" onclick="signInWithGoogleAccount('boss.condo@gmail.com', 'Boss')">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <span class="avatar-circle">B</span>
-            <div>
-              <div style="font-size:13.5px;font-weight:500;">Boss</div>
-              <div class="mono" style="font-size:11px;color:var(--text-secondary);">boss.condo@gmail.com</div>
-            </div>
-          </div>
-          <span class="status-tag">Male · 1,900 kcal</span>
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <button type="button" class="google-btn" id="google-signin-btn" onclick="startGoogleSignIn(false)">
+          <svg width="18" height="18" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span id="google-signin-btn-text">Continue with Google</span>
         </button>
 
-        <button type="button" class="account-chip" onclick="signInWithGoogleAccount('fan.condo@gmail.com', 'Fan')">
-          <div style="display:flex;align-items:center;gap:12px;">
-            <span class="avatar-circle" style="background:var(--accent-clay);">F</span>
-            <div>
-              <div style="font-size:13.5px;font-weight:500;">Fan</div>
-              <div class="mono" style="font-size:11px;color:var(--text-secondary);">fan.condo@gmail.com</div>
-            </div>
-          </div>
-          <span class="status-tag">Female · 1,550 kcal</span>
-        </button>
+        <p id="auth-error-msg" style="font-size:11.5px;color:var(--accent-clay);text-align:center;min-height:16px;line-height:1.45;"></p>
 
-        <div style="padding-top:10px;border-top:1px solid var(--border-hairline);display:flex;flex-direction:column;gap:8px;">
-          <span class="section-label">Or Sign in with another Gmail</span>
-          <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:6px;">
-            <input type="text" id="auth-custom-name" class="clean-input" placeholder="ชื่อของคุณ" />
-            <input type="email" id="auth-custom-email" class="clean-input mono" placeholder="yourname@gmail.com" />
+        <!-- Shown ONLY when Google OAuth Client ID has not been configured yet -->
+        <div class="auth-setup-card hidden" id="oauth-setup-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:var(--text-primary);font-size:12px;">ตั้งค่า Google OAuth Client ID (ครั้งแรกครั้งเดียว)</strong>
           </div>
-          <button type="button" class="google-btn" onclick="signInCustomGoogle()">
-            <svg width="16" height="16" viewBox="0 0 24 24">
-              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
-            </svg>
-            <span>Continue with Google</span>
+          <p>
+            วาง <strong>OAuth 2.0 Web Client ID</strong> จาก Google Cloud Console เพื่อให้ปุ่ม Google ใช้งานจริงกับ Drive ของคุณได้ (หรือใส่ถาวรในไฟล์ <span class="mono">config.js</span>)
+          </p>
+          <input type="text" id="oauth-client-id-input" class="clean-input mono" style="font-size:11px;" placeholder="xxxx.apps.googleusercontent.com" />
+          <button type="button" class="subtle-btn" style="padding:8px 10px;background:var(--text-primary);color:var(--bg-app);border:none;" onclick="saveClientIdFromUI()">
+            บันทึก Client ID และใช้งานทันที
           </button>
-          <p id="auth-error-msg" style="font-size:11px;color:var(--accent-clay);text-align:center;min-height:14px;"></p>
         </div>
       </div>
 
       <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--text-muted);">
-        <span>Realfit Smart Watch Ready</span>
-        <span>Google Drive Sync</span>
+        <span>Google OAuth 2.0 · Drive Sync</span>
+        <button type="button" style="background:none;border:none;color:var(--text-muted);font-size:11px;cursor:pointer;text-decoration:underline;font-family:inherit;" onclick="toggleOAuthSetupCard()">
+          ตั้งค่า Client ID
+        </button>
       </div>
     </div>
 
     <!-- Header -->
     <header class="topbar">
       <div class="brand-meta">
-        <span class="date-eyebrow" id="header-eyebrow">Sunday · 29 Nov</span>
+        <div style="display:flex;align-items:center;">
+          <span class="date-eyebrow" id="header-eyebrow">Today</span>
+          <button type="button" class="today-jump-btn" id="today-jump-btn" onclick="jumpToToday()">↩ Today</button>
+        </div>
         <h1 class="page-title" id="header-title">Daily Ledger</h1>
       </div>
 
-      <!-- Top-Right 3-Lines Hamburger Button -->
-      <button class="icon-btn" id="hamburger-btn" aria-label="Menu & Display Mode" title="Menu">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
-          <line x1="4" y1="7" x2="20" y2="7"></line>
-          <line x1="4" y1="12" x2="20" y2="12"></line>
-          <line x1="4" y1="17" x2="20" y2="17"></line>
-        </svg>
-      </button>
+      <!-- Top-Right Sync Badge & Hamburger Button -->
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="sync-pill mono" id="drive-sync-badge" onclick="handleSyncBadgeClick()" title="Google Drive Sync Status">
+          Drive
+        </button>
+        <button class="icon-btn" id="hamburger-btn" aria-label="Menu & Display Mode" title="Menu">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
 
       <!-- Hamburger Popover Menu -->
       <div class="hamburger-popover" id="hamburger-popover">
         <div style="display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--border-hairline);">
-          <span class="avatar-circle" id="menu-user-avatar" style="width:28px;height:28px;font-size:12px;">B</span>
+          <span class="avatar-circle" id="menu-user-avatar" style="width:30px;height:30px;font-size:12px;">G</span>
           <div style="min-width:0;flex:1;">
-            <div id="menu-user-name" style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Boss</div>
-            <div class="mono" id="menu-user-email" style="font-size:10px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">boss.condo@gmail.com</div>
+            <div id="menu-user-name" style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">-</div>
+            <div class="mono" id="menu-user-email" style="font-size:10px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">-</div>
           </div>
         </div>
 
@@ -1093,18 +1288,25 @@
           <button class="subtle-btn" style="width:100%;text-align:left;padding:8px 10px;" onclick="closeHamburger(); switchView('profile');">
             Profile & Body Targets →
           </button>
-          <a href="monitor.html" target="_blank" class="subtle-btn" style="width:100%;text-align:left;padding:8px 10px;text-decoration:none;display:block;color:var(--accent-forest);">
-            Open Server & Drive Monitor →
+          <button class="subtle-btn" style="width:100%;text-align:left;padding:8px 10px;color:var(--accent-forest);" onclick="closeHamburger(); syncNowWithGoogleDrive(true);">
+            Sync with Google Drive Now ↻
+          </button>
+          <a href="monitor.html" target="_blank" class="subtle-btn" style="width:100%;text-align:left;padding:8px 10px;text-decoration:none;display:block;color:var(--text-secondary);">
+            Open Drive & Storage Console →
           </a>
-          <button class="subtle-btn" style="width:100%;text-align:left;padding:8px 10px;color:var(--accent-clay);" onclick="closeHamburger(); openGoogleSignInOverlay();">
-            Switch Google Account / Sign Out
+          <button class="subtle-btn" style="width:100%;text-align:left;padding:8px 10px;color:var(--accent-clay);" onclick="closeHamburger(); signOutGoogle();">
+            Sign Out
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Week Strip -->
-    <nav class="week-strip" id="week-strip" aria-label="Week days"></nav>
+    <!-- Interactive Week Strip (Tap any day or ‹ › to switch weeks) -->
+    <div class="week-strip-wrap">
+      <button type="button" class="week-nav-btn" aria-label="Previous week" onclick="shiftSelectedWeek(-7)">‹</button>
+      <nav class="week-strip" id="week-strip" aria-label="Week days"></nav>
+      <button type="button" class="week-nav-btn" id="week-next-btn" aria-label="Next week" onclick="shiftSelectedWeek(7)">›</button>
+    </div>
 
     <!-- Main Scrollable Area -->
     <main class="content">
@@ -1212,15 +1414,15 @@
           </div>
         </section>
 
-        <!-- Server-Side Food Photo Scanner Card -->
+        <!-- AI Food Photo Scanner Card -->
         <section class="card" style="padding:15px 18px;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
             <div style="min-width:0;">
-              <span class="section-label">Server AI Scan → Google Drive</span>
-              <p class="mono" id="drive-folder-hint" style="font-size:10.5px;color:var(--accent-forest);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">/KILN_Food_Ledger_Photos/</p>
+              <span class="section-label">AI Food Photo Scan · Free Vision</span>
+              <p class="mono" id="drive-folder-hint" style="font-size:10.5px;color:var(--accent-forest);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">/KILN_Fitness_Tracker/Photos/</p>
             </div>
             <button class="subtle-btn" style="padding:8px 12px;background:var(--text-primary);color:var(--bg-app);border:none;flex-shrink:0;" onclick="openSheetWithMode('photo')">
-              Scan Photo
+              Scan Food
             </button>
           </div>
         </section>
@@ -1242,7 +1444,7 @@
       <div id="view-training" class="view-section hidden">
         <section class="card">
           <div class="card-header">
-            <span class="section-label">Today's Condo Session</span>
+            <span class="section-label" id="train-session-label">Today's Condo Session</span>
             <span class="status-tag mono" id="train-hr-pill">Realfit Zone 2: 115–135 bpm</span>
           </div>
           <div id="training-checklist" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -1262,10 +1464,14 @@
         <section class="card">
           <div class="card-header">
             <div>
-              <span class="section-label">Monthly Ledger · Nov 2026</span>
-              <p style="font-size:11px;color:var(--text-secondary);margin-top:2px;">ซิงค์กับบัญชี <span class="mono" id="cal-gmail-label">boss.condo@gmail.com</span></p>
+              <div style="display:flex;align-items:center;gap:6px;">
+                <button type="button" class="subtle-btn" style="padding:2px 7px;" onclick="changeCalMonth(-1)">‹</button>
+                <span class="section-label" id="cal-month-label">Monthly Ledger</span>
+                <button type="button" class="subtle-btn" style="padding:2px 7px;" onclick="changeCalMonth(1)">›</button>
+              </div>
+              <p style="font-size:11px;color:var(--text-secondary);margin-top:4px;">บัญชี <span class="mono" id="cal-gmail-label">-</span></p>
             </div>
-            <button class="subtle-btn" onclick="exportToGoogleCalendar()">Sync Gmail</button>
+            <button class="subtle-btn" onclick="exportToGoogleCalendar()">+ Calendar</button>
           </div>
 
           <div class="cal-grid" style="margin-bottom:6px;font-size:10px;color:var(--text-muted);">
@@ -1276,7 +1482,7 @@
 
         <section class="card">
           <div class="card-header">
-            <span class="section-label" id="cal-selected-title">29 Nov · Logged Entries</span>
+            <span class="section-label" id="cal-selected-title">Logged Entries</span>
             <button class="subtle-btn" onclick="exportToGoogleCalendar()">+ Google Calendar</button>
           </div>
           <div id="cal-day-entries" style="display:flex;flex-direction:column;gap:10px;"></div>
@@ -1289,9 +1495,9 @@
           <div class="card-header" style="margin-bottom:0;">
             <div>
               <span class="section-label">Google Account & Personal Targets</span>
-              <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">ข้อมูลชุดนี้ผูกกับบัญชี Gmail ของคุณและแยกโฟลเดอร์ Google Drive อัตโนมัติ</p>
+              <p style="font-size:12px;color:var(--text-secondary);margin-top:2px;">ข้อมูลและรูปอาหารจะบันทึกเข้า Google Drive ของบัญชีนี้โดยตรง</p>
             </div>
-            <button class="subtle-btn" onclick="openGoogleSignInOverlay()">Switch Gmail</button>
+            <button class="subtle-btn" onclick="startGoogleSignIn(true)">Switch Account</button>
           </div>
 
           <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:8px;">
@@ -1356,6 +1562,40 @@
             <div><span style="color:var(--text-secondary)">Realfit Zone 2:</span> <strong class="mono" id="calc-hr">115–135</strong> bpm</div>
           </div>
         </section>
+
+        <!-- Free Vision AI Settings Card (0 Baht Free Tier) -->
+        <section class="card" style="display:flex;flex-direction:column;gap:12px;">
+          <div class="card-header" style="margin-bottom:0;">
+            <div>
+              <span class="section-label">AI Food Scanner (Free Tier · 0฿)</span>
+              <p style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;">วิเคราะห์รูปอาหารจริงอัตโนมัติ & ปฏิเสธรูปที่ไม่ใช่อาหาร (ไม่ต้องผูกบัตรเครดิต)</p>
+            </div>
+            <span class="status-tag mono" id="ai-config-badge">Not Set</span>
+          </div>
+
+          <div>
+            <label class="eq-label" style="display:block;margin-bottom:4px;">Free Vision AI Provider</label>
+            <select id="ai-provider-select" class="clean-input" onchange="onAiProviderChanged()">
+              <option value="gemini">Google AI Studio — Gemini 2.5 Flash (ฟรี 0฿ · แม่นอาหารไทย)</option>
+              <option value="groq">Groq — Llama 4 Scout Vision (ฟรี 0฿ · เร็วมาก)</option>
+              <option value="proxy">Cloudflare Worker Proxy URL (ฟรี 0฿ · ใช้ร่วมกันหลายเครื่อง)</option>
+            </select>
+          </div>
+
+          <div id="ai-key-row">
+            <label class="eq-label" id="ai-key-label" style="display:block;margin-bottom:4px;">Free API Key (เก็บไว้เฉพาะในเครื่องนี้)</label>
+            <input type="password" id="ai-key-input" class="clean-input mono" placeholder="AIza..." />
+            <p id="ai-key-help" style="font-size:10.5px;color:var(--text-secondary);margin-top:4px;line-height:1.45;">
+              รับ Key ฟรี 0 บาท ไม่ต้องผูกบัตรที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent-forest);">aistudio.google.com/apikey</a>
+            </p>
+          </div>
+
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="primary-btn" style="flex:1;" onclick="saveAiScannerSettings()">บันทึกการตั้งค่า AI</button>
+            <button type="button" class="subtle-btn" style="padding:11px 12px;" onclick="clearAiScannerSettings()">ล้างค่า</button>
+          </div>
+          <p id="ai-settings-msg" class="mono" style="font-size:11px;color:var(--accent-forest);min-height:14px;"></p>
+        </section>
       </div>
 
     </main>
@@ -1416,1035 +1656,69 @@
       <div class="bottom-sheet">
         <div class="sheet-handle"></div>
         <div class="sheet-title">
-          <span>Record Entry / Server Photo Scan</span>
+          <span>AI Food Scan & Log</span>
           <button class="subtle-btn" id="close-sheet-btn">Close</button>
         </div>
 
         <div class="type-selector">
-          <button type="button" class="type-option selected" data-type="photo" onclick="setSheetMode('photo')">Server Photo Scan</button>
-          <button type="button" class="type-option" data-type="meal" onclick="setSheetMode('meal')">Manual Meal</button>
+          <button type="button" class="type-option selected" data-type="photo" onclick="setSheetMode('photo')">AI Photo Scan</button>
           <button type="button" class="type-option" data-type="workout" onclick="setSheetMode('workout')">Realfit Burn</button>
         </div>
 
-        <!-- Server-Side Photo Scan Panel -->
+        <!-- Real Anti-Cheat AI Food Photo Scanner (Zero manual menu dropdowns) -->
         <div id="sheet-photo-panel" style="display:flex;flex-direction:column;gap:10px;">
-          <div style="display:flex;gap:8px;align-items:center;">
-            <label for="server-photo-input" class="subtle-btn" style="flex:1;text-align:center;padding:10px;cursor:pointer;background:var(--bg-app);">
-              Choose / Capture Food Photo
-            </label>
-            <input type="file" id="server-photo-input" accept="image/*" capture="environment" style="display:none;" onchange="uploadPhotoToServer(event)" />
-            <button type="button" class="subtle-btn" style="padding:10px;" onclick="runServerAnalysis(null, 4200)">
-              Demo Server Scan
-            </button>
-          </div>
+          <label for="server-photo-input" class="subtle-btn" style="width:100%;text-align:center;padding:12px;cursor:pointer;background:var(--bg-app);display:block;font-weight:500;">
+            📷 ถ่ายรูปอาหารจริง (AI วิเคราะห์เองอัตโนมัติ)
+          </label>
+          <input type="file" id="server-photo-input" accept="image/*" capture="environment" style="display:none;" onchange="handleFoodPhotoSelected(event)" />
 
-          <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
-            <select id="server-preset-select" class="clean-input" onchange="runServerAnalysis(null, 4200)">
-              <option value="0">ข้าวกะเพราอกไก่คลีน + ไข่ดาวน้ำ</option>
-              <option value="1">ข้าวมันไก่ต้มไม่หนัง + น้ำซุป</option>
-              <option value="2">สลัดอกไก่ย่าง + ไข่ต้ม</option>
-              <option value="3">สเต็กปลาแซลมอนย่าง + บรอกโคลี</option>
-              <option value="4">เกาเหลาหมูสันใน + ข้าวครึ่งถ้วย</option>
-              <option value="5">ข้าวอกไก่กระเทียม 7-11 + อกไก่นุ่ม</option>
-            </select>
-            <select id="server-portion-select" class="clean-input" onchange="runServerAnalysis(null, 4200)">
-              <option value="normal">1x ปกติ</option>
-              <option value="lesscarb">ลดข้าว</option>
-              <option value="extrapro">+โปรตีน</option>
-            </select>
-          </div>
-
-          <div id="server-result-card" style="padding:12px;border:1px solid var(--border-hairline);border-radius:var(--radius-sm);background:var(--bg-app);display:flex;flex-direction:column;gap:6px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="section-label" id="srv-engine-tag">Processed by KILN-Server</span>
-              <span class="mono" id="srv-kcal" style="font-size:15px;font-weight:600;color:var(--accent-forest);">460 kcal</span>
+          <!-- Shown only when AI Key / Proxy is not yet configured -->
+          <div id="sheet-ai-setup-hint" class="auth-setup-card hidden" style="padding:10px 12px;">
+            <strong style="color:var(--text-primary);font-size:11.5px;">ตั้งค่า Free AI Key ก่อนสแกนครั้งแรก (ฟรี 0 บาท ไม่ผูกบัตร)</strong>
+            <span>รับ Key ฟรีจาก <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--accent-forest);">Google AI Studio</a> แล้ววางด้านล่าง (หรือตั้งในหน้า Profile)</span>
+            <div style="display:flex;gap:6px;">
+              <input type="password" id="sheet-quick-ai-key" class="clean-input mono" style="font-size:11px;flex:1;" placeholder="วาง Gemini API Key (AIza...)" />
+              <button type="button" class="subtle-btn" style="background:var(--text-primary);color:var(--bg-app);border:none;" onclick="saveQuickGeminiKeyFromSheet()">บันทึก</button>
             </div>
-            <div id="srv-name" style="font-size:13.5px;font-weight:500;">ข้าวกะเพราอกไก่คลีน + ไข่ดาวน้ำ</div>
-            <div class="mono" id="srv-macros" style="font-size:11.5px;color:var(--text-secondary);">P 38g · C 52g · F 10g</div>
-            <div id="srv-advice" style="font-size:11px;color:var(--text-muted);">โปรตีนสูงไขมันต่ำ เหมาะกับมื้อหลังเวทในฟิตเนสคอนโด</div>
           </div>
 
-          <button type="button" class="primary-btn" onclick="commitServerAnalyzedFood()">Upload to Google Drive & Record to Ledger</button>
+          <div class="photo-preview-box" id="photo-preview-box">
+            <img id="photo-preview-img" class="photo-preview-thumb" alt="Food preview" />
+            <div style="flex:1;min-width:0;">
+              <div id="photo-preview-title" style="font-size:12px;font-weight:500;">พร้อมวิเคราะห์ด้วย AI</div>
+              <div class="mono" id="photo-preview-meta" style="font-size:10.5px;color:var(--text-secondary);">-</div>
+            </div>
+            <button type="button" class="subtle-btn" onclick="clearPendingPhoto()">ถ่ายใหม่</button>
+          </div>
+
+          <div id="server-result-card" class="ai-result-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="section-label" id="srv-engine-tag">AI Anti-Cheat Scanner</span>
+              <span class="mono" id="srv-kcal" style="font-size:15px;font-weight:600;color:var(--accent-forest);">-</span>
+            </div>
+            <div id="srv-name" style="font-size:13.5px;font-weight:500;">กรุณาถ่ายรูปอาหารจริงเพื่อให้ AI วิเคราะห์</div>
+            <div class="mono" id="srv-macros" style="font-size:11.5px;color:var(--text-secondary);">ระบบจะตรวจว่าเป็นอาหารจริงและคำนวณแคลอรี/โปรตีนให้อัตโนมัติ (ไม่สามารถเลือกเมนูเองได้)</div>
+            <div id="srv-advice" style="font-size:11px;color:var(--text-muted);"></div>
+          </div>
+
+          <button type="button" class="primary-btn" id="commit-photo-btn" onclick="commitFoodPhotoEntry()" disabled>
+            ยืนยันผลจาก AI & บันทึก
+          </button>
         </div>
 
-        <!-- Manual Meal / Realfit Burn Form (Now with full P / C / F macro support) -->
+        <!-- Realfit Burn Form -->
         <form class="quick-form" id="quick-log-form" style="display:none;flex-direction:column;gap:10px;">
           <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
-            <input type="text" id="entry-title" class="clean-input" placeholder="Description (e.g. Whey Protein)" required />
-            <input type="number" id="entry-kcal" class="clean-input mono" placeholder="kcal" required />
+            <input type="text" id="entry-title" class="clean-input" placeholder="Activity (e.g. Treadmill Zone 2)" required />
+            <input type="number" id="entry-kcal" class="clean-input mono" min="0" placeholder="Burned kcal" required />
           </div>
-          <div id="manual-macros-row" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
-            <input type="number" id="entry-pro" class="clean-input mono" placeholder="Protein (g)" />
-            <input type="number" id="entry-carb" class="clean-input mono" placeholder="Carbs (g)" />
-            <input type="number" id="entry-fat" class="clean-input mono" placeholder="Fat (g)" />
-          </div>
-          <input type="text" id="entry-meta" class="clean-input mono" placeholder="Optional Note / Realfit Avg HR (e.g. 45m · 128 bpm)" />
+          <input type="text" id="entry-meta" class="clean-input mono" placeholder="Realfit Avg HR / Duration (e.g. 45m · 128 bpm)" />
           <button type="submit" class="primary-btn">Record to Ledger</button>
         </form>
       </div>
     </div>
   </div>
 
-  <script>
-    function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    // 1. Theme Mode (Day / Night / Adaptive)
-    let themeMode = localStorage.getItem('kiln_theme_mode') || 'adaptive';
-
-    function applyTheme() {
-      const hour = new Date().getHours();
-      const isNight = hour >= 18 || hour < 6;
-      const effective = themeMode === 'adaptive' ? (isNight ? 'dark' : 'light') : themeMode;
-      document.documentElement.classList.toggle('dark-theme', effective === 'dark');
-
-      ['light', 'dark', 'adaptive'].forEach(m => {
-        const el = document.getElementById('chip-' + m);
-        if (el) el.classList.toggle('active', themeMode === m);
-      });
-      const st = document.getElementById('theme-status-text');
-      if (st) st.textContent = themeMode === 'adaptive' ? `Auto (${effective})` : themeMode.toUpperCase();
-    }
-
-    function setThemeMode(mode) {
-      themeMode = mode;
-      localStorage.setItem('kiln_theme_mode', mode);
-      applyTheme();
-    }
-
-    const hamBtn = document.getElementById('hamburger-btn');
-    const hamPop = document.getElementById('hamburger-popover');
-    hamBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      hamPop.classList.toggle('open');
-    });
-    function closeHamburger() {
-      hamPop.classList.remove('open');
-    }
-    document.addEventListener('click', (e) => {
-      if (!hamPop.contains(e.target) && e.target !== hamBtn) {
-        closeHamburger();
-      }
-    });
-
-    function setViewportDevice(device) {
-      const frame = document.getElementById('phone-frame');
-      document.getElementById('btn-frame-iphone').classList.toggle('active', device === 'iphone');
-      document.getElementById('btn-frame-s24u').classList.toggle('active', device === 's24u');
-      frame.classList.toggle('s24-ultra', device === 's24u');
-    }
-
-    function setFrameZoom(scale) {
-      document.getElementById('phone-frame').style.transform = `scale(${scale})`;
-    }
-
-    const weekDays = [
-      { id: 'mon', dow: 'M', th: 'จ.', full: 'Monday', dom: 23 },
-      { id: 'tue', dow: 'T', th: 'อ.', full: 'Tuesday', dom: 24 },
-      { id: 'wed', dow: 'W', th: 'พ.', full: 'Wednesday', dom: 25 },
-      { id: 'thu', dow: 'T', th: 'พฤ.', full: 'Thursday', dom: 26 },
-      { id: 'fri', dow: 'F', th: 'ศ.', full: 'Friday', dom: 27 },
-      { id: 'sat', dow: 'S', th: 'ส.', full: 'Saturday', dom: 28 },
-      { id: 'sun', dow: 'S', th: 'อา.', full: 'Sunday', dom: 29 }
-    ];
-
-    const workoutTemplates = {
-      male: [
-        { title: 'Upper Push & Pull (อก / หลัง / ไหล่)', sets: '14 sets · 45 min', desc: 'Dumbbell Chest Press, Row, Shoulder Press + Incline Treadmill 20m' },
-        { title: 'Lower Body & Core (ขา / หน้าท้อง)', sets: '12 sets · 45 min', desc: 'Goblet Squat, Dumbbell Lunge, Plank + Indoor Cycling 15m' },
-        { title: 'Hypertrophy Upper + Zone 2 Walk', sets: '14 sets · 50 min', desc: 'Incline Dumbbell Press, Bicep Curl, Tricep Extension + Treadmill' },
-        { title: 'Full Body Metabolic Conditioning', sets: '15 sets · 45 min', desc: 'Full Body Dumbbell Circuit + Realfit Zone 2 Cardio 25m' }
-      ],
-      female: [
-        { title: 'Glutes & Lower Sculpt (ปั้นก้น & ขาเรียว)', sets: '14 sets · 45 min', desc: 'Goblet Squat, Hip Thrust, Lunges + Incline Treadmill 20m' },
-        { title: 'Upper Toning & Core Line 11', sets: '12 sets · 45 min', desc: 'Dumbbell Row, Shoulder Press, Plank & Bicycle Crunch + Bike 15m' },
-        { title: 'Hamstrings, Glutes & Fat Burn', sets: '14 sets · 45 min', desc: 'Romanian Deadlift, Sumo Squat + Realfit Zone 2 Walk 25m' },
-        { title: 'Full Body Sculpt & Cardio Zone 2', sets: '12 sets · 45 min', desc: 'Full Body Toning + Incline Walk / Indoor Cycling 30m' }
-      ]
-    };
-
-    let currentLogFilter = 'all';
-
-    let state = JSON.parse(localStorage.getItem('kiln_google_user_state_v2') || 'null') || {
-      signedIn: false,
-      name: 'Boss',
-      gmail: 'boss.condo@gmail.com',
-      gender: 'male',
-      age: 30,
-      weight: 75,
-      height: 175,
-      gymDays: ['mon', 'tue', 'thu', 'sat'],
-      goalOffset: -400,
-      bmr: 1705,
-      tdee: 2300,
-      budgetKcal: 1900,
-      proTarget: 150,
-      carbTarget: 190,
-      fatTarget: 60,
-      hrZone: '114–133',
-      intakeKcal: 1440,
-      burnedKcal: 320,
-      proEaten: 122,
-      carbEaten: 115,
-      fatEaten: 44,
-      waterLiters: 1.75,
-      selectedDayDom: 29,
-      driveSubfolder: '/KILN_Food_Ledger_Photos/Male_Boss_boss.condo/2026-11/2026-11-29/',
-      checklist: [
-        { name: 'Dumbbell Chest Press (สร้างอกแน่น)', meta: '4 sets × 10–12 reps · Rest 60s', done: true },
-        { name: 'Dumbbell Row / Lat Pulldown (สร้างหลังกว้าง)', meta: '4 sets × 12 reps · RPE 8', done: false },
-        { name: 'Dumbbell Shoulder Press (ปั้นไหล่กลม)', meta: '3 sets × 12 reps', done: false },
-        { name: 'Incline Treadmill Walk (ลีนไขมันหน้าท้อง)', meta: '25 min · Keep Realfit HR in Zone 2', done: false }
-      ],
-      calendarEntries: [
-        { id: 'e1', dom: 29, time: '08:15', category: 'nutrition', period: 'morning', title: 'ข้าวอกไก่กระเทียม + ไข่ต้ม 2 ฟอง', meta: 'P 35g · C 45g · F 12g', kcal: 460, p: 35, c: 45, f: 12 },
-        { id: 'e2', dom: 29, time: '12:40', category: 'nutrition', period: 'midday', title: 'ข้าวกะเพราอกไก่คลีน + เวย์โปรตีน', meta: 'P 54g · C 58g · F 14g', kcal: 620, p: 54, c: 58, f: 14 },
-        { id: 'e3', dom: 29, time: '17:30', category: 'training', period: 'training', title: 'Dumbbell Press & Incline Treadmill', meta: '45 min · Realfit Avg HR 128 bpm', kcal: 320, p: 0, c: 0, f: 0 },
-        { id: 'e4', dom: 29, time: '19:45', category: 'nutrition', period: 'evening', title: 'สเต็กปลาแซลมอนย่าง + บรอกโคลี', meta: 'P 33g · C 12g · F 18g', kcal: 360, p: 33, c: 12, f: 18 }
-      ]
-    };
-
-    function recalculateTotalsFromEntries() {
-      const todayEntries = (state.calendarEntries || []).filter(e => e.dom === 29);
-      let intake = 0, burned = 0, pro = 0, carb = 0, fat = 0;
-      todayEntries.forEach(e => {
-        if (e.category === 'training') {
-          burned += Number(e.kcal) || 0;
-        } else {
-          intake += Number(e.kcal) || 0;
-          pro += Number(e.p) || 0;
-          carb += Number(e.c) || 0;
-          fat += Number(e.f) || 0;
-        }
-      });
-      state.intakeKcal = intake;
-      state.burnedKcal = burned;
-      state.proEaten = pro;
-      state.carbEaten = carb;
-      state.fatEaten = fat;
-    }
-
-    function checkGoogleAuthOverlay() {
-      const overlay = document.getElementById('auth-overlay');
-      overlay.classList.toggle('hidden', !!state.signedIn);
-    }
-
-    function openGoogleSignInOverlay() {
-      document.getElementById('auth-error-msg').textContent = '';
-      document.getElementById('auth-overlay').classList.remove('hidden');
-    }
-
-    async function signInWithGoogleAccount(email, name) {
-      const cleanEmail = (email || '').trim().toLowerCase();
-      const cleanName = (name || cleanEmail.split('@')[0] || 'User').trim();
-      const device = document.getElementById('phone-frame').classList.contains('s24-ultra') ? 'Galaxy S24 Ultra' : 'iPhone 17 Air';
-      const isGitHubPages = location.hostname.endsWith('github.io');
-
-      // 1. Try local backend server first if not on GitHub Pages
-      if (!isGitHubPages) {
-        try {
-          const res = await fetch('/api/auth/google', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: cleanEmail, name: cleanName, device })
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.ok) {
-              applySignedInUserObject(data.user, data.isNewUser);
-              return;
-            } else if (data && data.error) {
-              document.getElementById('auth-error-msg').textContent = data.error;
-              return;
-            }
-          }
-        } catch (e) {}
-      }
-
-      // 2. GitHub Pages / Standalone Engine (Reads per-Gmail profile from localStorage or kiln_db.json)
-      let allUsers = JSON.parse(localStorage.getItem('kiln_gh_users_db_v1') || 'null');
-      if (!allUsers) {
-        try {
-          const dbRes = await fetch('kiln_db.json');
-          if (dbRes.ok) {
-            const dbJson = await dbRes.json();
-            allUsers = dbJson.googleUsers || {};
-          }
-        } catch (e) {}
-      }
-      if (!allUsers) allUsers = {};
-
-      let isNew = false;
-      let u = allUsers[cleanEmail];
-      if (u) {
-        if (u.status === 'Blocked') {
-          document.getElementById('auth-error-msg').textContent = 'บัญชี Gmail นี้ถูกระงับสิทธิ์โดยผู้ดูแลระบบ';
-          return;
-        }
-        u.device = device;
-        u.lastLogin = new Date().toLocaleTimeString('th-TH');
-      } else {
-        isNew = true;
-        const emailPrefix = cleanEmail.split('@')[0];
-        const now = new Date();
-        const ym = now.toISOString().slice(0, 7);
-        const ymd = now.toISOString().slice(0, 10);
-        u = {
-          email: cleanEmail,
-          name: cleanName,
-          picture: cleanName[0].toUpperCase(),
-          gender: 'male',
-          age: 30,
-          weight: 70,
-          height: 172,
-          gymDays: ['mon', 'tue', 'thu', 'sat'],
-          goalOffset: -300,
-          bmr: 1650,
-          tdee: 2250,
-          budgetKcal: 1950,
-          proTarget: 140,
-          carbTarget: 195,
-          fatTarget: 60,
-          hrZone: '114–133',
-          intakeKcal: 0,
-          burnedKcal: 0,
-          proEaten: 0,
-          carbEaten: 0,
-          fatEaten: 0,
-          waterLiters: 0.5,
-          device,
-          status: 'Approved',
-          configured: false,
-          driveSubfolder: `/KILN_Food_Ledger_Photos/Male_${cleanName}_${emailPrefix}/${ym}/${ymd}/`,
-          lastLogin: now.toLocaleTimeString('th-TH'),
-          checklist: [
-            { name: 'Dumbbell Chest Press (สร้างอกแน่น)', meta: '4 sets × 10–12 reps · Rest 60s', done: false },
-            { name: 'Dumbbell Row / Lat Pulldown (สร้างหลังกว้าง)', meta: '4 sets × 12 reps · RPE 8', done: false },
-            { name: 'Dumbbell Shoulder Press (ปั้นไหล่กลม)', meta: '3 sets × 12 reps', done: false },
-            { name: 'Incline Treadmill Walk (ลีนไขมันหน้าท้อง)', meta: '25 min · Realfit HR Zone 2', done: false }
-          ],
-          calendarEntries: []
-        };
-      }
-      allUsers[cleanEmail] = u;
-      localStorage.setItem('kiln_gh_users_db_v1', JSON.stringify(allUsers));
-      applySignedInUserObject(u, isNew);
-    }
-
-    function applySignedInUserObject(u, isNewUser) {
-      state.signedIn = true;
-      state.name = u.name;
-      state.gmail = u.email;
-      state.gender = u.gender || 'male';
-      state.age = u.age || 30;
-      state.weight = u.weight || 70;
-      state.height = u.height || 172;
-      state.gymDays = u.gymDays || ['mon', 'tue', 'thu', 'sat'];
-      state.goalOffset = u.goalOffset ?? -300;
-      state.bmr = u.bmr || 1650;
-      state.tdee = u.tdee || 2250;
-      state.budgetKcal = u.budgetKcal || 1950;
-      state.proTarget = u.proTarget || 140;
-      state.carbTarget = u.carbTarget || 195;
-      state.fatTarget = u.fatTarget || 60;
-      state.hrZone = u.hrZone || '114–133';
-      state.waterLiters = u.waterLiters || 1.5;
-      state.driveSubfolder = u.driveSubfolder;
-      state.checklist = u.checklist || state.checklist;
-      state.calendarEntries = u.calendarEntries || [];
-      recalculateTotalsFromEntries();
-
-      localStorage.setItem('kiln_google_user_state_v2', JSON.stringify(state));
-      checkGoogleAuthOverlay();
-      renderAll();
-      if (isNewUser || !u.configured) {
-        switchView('profile');
-      } else {
-        switchView('ledger');
-      }
-    }
-
-    function signInCustomGoogle() {
-      const name = document.getElementById('auth-custom-name').value.trim() || 'User';
-      const email = document.getElementById('auth-custom-email').value.trim().toLowerCase();
-      if (!email || !email.includes('@')) {
-        document.getElementById('auth-error-msg').textContent = 'กรุณากรอกอีเมล Gmail ให้ครบถ้วน';
-        return;
-      }
-      signInWithGoogleAccount(email, name);
-    }
-
-    function saveState() {
-      recalculateTotalsFromEntries();
-      localStorage.setItem('kiln_google_user_state_v2', JSON.stringify(state));
-
-      // Also persist per-Gmail record in localStorage for GitHub Pages standalone mode
-      if (state.gmail) {
-        const allUsers = JSON.parse(localStorage.getItem('kiln_gh_users_db_v1') || '{}');
-        const sexPrefix = state.gender === 'female' ? 'Female' : 'Male';
-        const emailPrefix = state.gmail.split('@')[0];
-        const now = new Date();
-        const ym = now.toISOString().slice(0, 7);
-        const ymd = now.toISOString().slice(0, 10);
-        const subfolder = `/KILN_Food_Ledger_Photos/${sexPrefix}_${state.name || 'User'}_${emailPrefix}/${ym}/${ymd}/`;
-        state.driveSubfolder = subfolder;
-
-        allUsers[state.gmail] = {
-          ...(allUsers[state.gmail] || {}),
-          email: state.gmail,
-          name: state.name,
-          gender: state.gender,
-          age: state.age,
-          weight: state.weight,
-          height: state.height,
-          gymDays: state.gymDays,
-          goalOffset: state.goalOffset,
-          bmr: state.bmr,
-          tdee: state.tdee,
-          budgetKcal: state.budgetKcal,
-          proTarget: state.proTarget,
-          carbTarget: state.carbTarget,
-          fatTarget: state.fatTarget,
-          hrZone: state.hrZone,
-          waterLiters: state.waterLiters,
-          checklist: state.checklist,
-          calendarEntries: state.calendarEntries,
-          intakeKcal: state.intakeKcal,
-          burnedKcal: state.burnedKcal,
-          proEaten: state.proEaten,
-          carbEaten: state.carbEaten,
-          fatEaten: state.fatEaten,
-          configured: true,
-          status: (allUsers[state.gmail] && allUsers[state.gmail].status) || 'Approved',
-          driveSubfolder: subfolder
-        };
-        localStorage.setItem('kiln_gh_users_db_v1', JSON.stringify(allUsers));
-      }
-
-      if (location.hostname.endsWith('github.io')) return;
-
-      fetch('/api/sync-client', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: state.gmail,
-          name: state.name,
-          gender: state.gender,
-          age: state.age,
-          weight: state.weight,
-          height: state.height,
-          gymDays: state.gymDays,
-          goalOffset: state.goalOffset,
-          bmr: state.bmr,
-          tdee: state.tdee,
-          budgetKcal: state.budgetKcal,
-          proTarget: state.proTarget,
-          carbTarget: state.carbTarget,
-          fatTarget: state.fatTarget,
-          hrZone: state.hrZone,
-          waterLiters: state.waterLiters,
-          checklist: state.checklist,
-          calendarEntries: state.calendarEntries,
-          device: document.getElementById('phone-frame').classList.contains('s24-ultra') ? 'Galaxy S24 Ultra' : 'iPhone 17 Air',
-          intakeKcal: state.intakeKcal,
-          burnedKcal: state.burnedKcal,
-          proEaten: state.proEaten,
-          carbEaten: state.carbEaten,
-          fatEaten: state.fatEaten,
-          gymDaysCount: state.gymDays.length
-        })
-      }).then(r => r.json()).then(d => {
-        if (d && d.driveSubfolder) {
-          state.driveSubfolder = d.driveSubfolder;
-          document.getElementById('drive-folder-hint').textContent = d.driveSubfolder;
-        }
-      }).catch(() => {});
-    }
-
-    function switchView(view) {
-      ['ledger', 'training', 'calendar', 'profile'].forEach(v => {
-        document.getElementById('view-' + v).classList.toggle('hidden', v !== view);
-        const nav = document.getElementById('nav-' + v);
-        if (nav) nav.classList.toggle('active', v === view);
-      });
-
-      const titles = {
-        ledger: 'Daily Ledger',
-        training: 'Condo Training',
-        calendar: 'Monthly Calendar',
-        profile: 'Body & Targets'
-      };
-      document.getElementById('header-title').textContent = state.name
-        ? `${titles[view]} · ${state.name}`
-        : titles[view];
-    }
-
-    function setLogFilter(filter) {
-      currentLogFilter = filter;
-      document.querySelectorAll('.filter-tab').forEach(t => {
-        t.classList.toggle('active', t.dataset.filter === filter);
-      });
-      renderChronologicalLog();
-    }
-
-    function deleteEntryById(entryId) {
-      state.calendarEntries = (state.calendarEntries || []).filter(e => e.id !== entryId);
-      saveState();
-      renderAll();
-    }
-
-    function renderChronologicalLog() {
-      const container = document.getElementById('log-container');
-      const todayEntries = (state.calendarEntries || []).filter(e => e.dom === 29);
-
-      const groups = [
-        { key: 'morning', title: 'Morning Intake', category: 'nutrition', items: [] },
-        { key: 'midday', title: 'Midday Meal', category: 'nutrition', items: [] },
-        { key: 'training', title: 'Condo Gym & Realfit Watch', category: 'training', items: [] },
-        { key: 'evening', title: 'Evening & Scanned Meals', category: 'nutrition', items: [] }
-      ];
-
-      todayEntries.forEach(item => {
-        if (item.category === 'training') {
-          groups[2].items.push(item);
-        } else if (item.period === 'morning') {
-          groups[0].items.push(item);
-        } else if (item.period === 'midday') {
-          groups[1].items.push(item);
-        } else {
-          groups[3].items.push(item);
-        }
-      });
-
-      const visibleGroups = groups.filter(g => {
-        if (currentLogFilter !== 'all' && g.category !== currentLogFilter) return false;
-        return g.items.length > 0;
-      });
-
-      if (visibleGroups.length === 0) {
-        container.innerHTML = `<div style="padding:20px;text-align:center;font-size:12px;color:var(--text-secondary);">ยังไม่มีรายการบันทึกสำหรับวันนี้ กดปุ่ม + ด้านล่างเพื่อถ่ายรูปอาหารหรือเพิ่มรายการ</div>`;
-        return;
-      }
-
-      container.innerHTML = visibleGroups.map(g => {
-        const totalKcal = g.items.reduce((acc, it) => acc + (Number(it.kcal) || 0), 0);
-        const isTrain = g.category === 'training';
-        const firstTime = g.items[0]?.time || '';
-        return `
-          <div class="log-group" data-category="${g.category}">
-            <div class="log-group-header">
-              <div class="log-group-title">
-                <span>${g.title}</span>
-                <span class="time-badge mono">${escapeHtml(firstTime)}</span>
-              </div>
-              <span class="log-group-total mono" style="${isTrain ? 'color:var(--accent-forest);' : ''}">${isTrain ? '-' : ''}${totalKcal} kcal</span>
-            </div>
-            ${g.items.map(it => `
-              <div class="log-item ${isTrain ? 'workout-row' : ''}">
-                <div class="item-info">
-                  <span class="item-name">${isTrain ? '<span class="workout-tag"></span>' : ''}${escapeHtml(it.title)}</span>
-                  <span class="item-meta mono">${escapeHtml(it.time)} · ${escapeHtml(it.meta)}</span>
-                </div>
-                <div class="item-right">
-                  <span class="item-kcal mono" style="${isTrain ? 'color:var(--accent-forest);' : ''}">${isTrain ? '-' : ''}${Number(it.kcal) || 0}</span>
-                  <button type="button" class="del-entry-btn" title="Delete entry" onclick="deleteEntryById('${escapeHtml(it.id)}')">×</button>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderAll() {
-      applyTheme();
-      checkGoogleAuthOverlay();
-      recalculateTotalsFromEntries();
-
-      document.getElementById('menu-user-name').textContent = state.name || 'User';
-      document.getElementById('menu-user-email').textContent = state.gmail || '';
-      document.getElementById('menu-user-avatar').textContent = (state.name || 'G')[0].toUpperCase();
-      document.getElementById('cal-gmail-label').textContent = state.gmail || '';
-      document.getElementById('drive-folder-hint').textContent = state.driveSubfolder || '/KILN_Food_Ledger_Photos/';
-
-      const ws = document.getElementById('week-strip');
-      ws.innerHTML = weekDays.map(d => {
-        const isGym = state.gymDays.includes(d.id);
-        const isActive = d.dom === 29;
-        return `
-          <div class="day-pill ${isActive ? 'active' : ''} ${isGym ? '' : 'empty'}" onclick="switchView('training')">
-            <span class="dow">${d.dow}</span>
-            <span class="dom mono">${d.dom}</span>
-            <span class="dot"></span>
-          </div>
-        `;
-      }).join('');
-
-      const remaining = state.budgetKcal - state.intakeKcal + state.burnedKcal;
-      document.getElementById('remaining-kcal').textContent = remaining.toLocaleString();
-      document.getElementById('intake-kcal').textContent = state.intakeKcal.toLocaleString();
-      document.getElementById('burned-kcal').textContent = '-' + state.burnedKcal.toLocaleString();
-      document.getElementById('budget-kcal').textContent = state.budgetKcal.toLocaleString();
-
-      const pct = Math.min(100, Math.max(0, Math.round(((state.intakeKcal - state.burnedKcal) / state.budgetKcal) * 100)));
-      document.getElementById('energy-bar').style.width = pct + '%';
-
-      document.getElementById('pro-eaten').textContent = state.proEaten;
-      document.getElementById('pro-target').textContent = ` / ${state.proTarget}g`;
-      document.getElementById('pro-bar').style.width = Math.min(100, Math.round((state.proEaten / Math.max(1, state.proTarget)) * 100)) + '%';
-
-      document.getElementById('carb-eaten').textContent = state.carbEaten;
-      document.getElementById('carb-target').textContent = ` / ${state.carbTarget}g`;
-      document.getElementById('carb-bar').style.width = Math.min(100, Math.round((state.carbEaten / Math.max(1, state.carbTarget)) * 100)) + '%';
-
-      document.getElementById('fat-eaten').textContent = state.fatEaten;
-      document.getElementById('fat-target').textContent = ` / ${state.fatTarget}g`;
-      document.getElementById('fat-bar').style.width = Math.min(100, Math.round((state.fatEaten / Math.max(1, state.fatTarget)) * 100)) + '%';
-
-      // Hydration Pips
-      document.getElementById('water-val').textContent = (state.waterLiters || 1.5).toFixed(2);
-      const activePips = Math.round((state.waterLiters || 1.5) / 0.25);
-      document.querySelectorAll('.water-pip').forEach((pip, idx) => {
-        pip.classList.toggle('filled', idx < activePips);
-      });
-
-      document.getElementById('realfit-zone-label').textContent = `${state.hrZone} bpm`;
-      document.getElementById('realfit-burn-sub').textContent = `Zone 2 · -${state.burnedKcal} kcal`;
-      document.getElementById('train-hr-pill').textContent = `Realfit Zone 2: ${state.hrZone} bpm`;
-
-      renderChronologicalLog();
-
-      const clEl = document.getElementById('training-checklist');
-      clEl.innerHTML = (state.checklist || []).map((item, idx) => `
-        <label style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border-hairline);border-radius:var(--radius-sm);background:var(--bg-app);cursor:pointer;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <input type="checkbox" ${item.done ? 'checked' : ''} onchange="toggleCheck(${idx})" style="accent-color:var(--accent-forest);width:15px;height:15px;" />
-            <div>
-              <div style="font-size:13px;font-weight:500;${item.done ? 'text-decoration:line-through;color:var(--text-muted);' : ''}">${escapeHtml(item.name)}</div>
-              <div class="mono" style="font-size:11px;color:var(--text-secondary);">${escapeHtml(item.meta)}</div>
-            </div>
-          </div>
-        </label>
-      `).join('');
-
-      const rot = workoutTemplates[state.gender] || workoutTemplates.male;
-      let rotIdx = 0;
-      document.getElementById('weekly-plan-label').textContent = `Weekly Schedule (${state.gymDays.length} Gym Days)`;
-      document.getElementById('weekly-plan-container').innerHTML = weekDays.map(d => {
-        const isGym = state.gymDays.includes(d.id);
-        if (isGym) {
-          const w = rot[rotIdx % rot.length];
-          rotIdx++;
-          return `
-            <div style="padding:12px;border:1px solid var(--border-hairline);border-radius:var(--radius-sm);background:var(--bg-app);">
-              <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:500;">
-                <span>${d.full} · ${w.title}</span>
-                <span class="mono" style="font-size:11px;color:var(--accent-forest);">${w.sets}</span>
-              </div>
-              <div style="font-size:11.5px;color:var(--text-secondary);margin-top:4px;">${w.desc}</div>
-            </div>
-          `;
-        } else {
-          return `
-            <div style="padding:10px 12px;border:1px solid var(--border-hairline);border-radius:var(--radius-sm);opacity:0.65;">
-              <div style="display:flex;justify-content:space-between;font-size:12px;">
-                <span>${d.full} · Active Recovery</span>
-                <span class="mono" style="font-size:11px;color:var(--text-muted);">8,000 steps</span>
-              </div>
-            </div>
-          `;
-        }
-      }).join('');
-
-      const calGrid = document.getElementById('cal-month-grid');
-      let calHtml = '';
-      for (let day = 1; day <= 30; day++) {
-        const wd = weekDays[(day - 1) % 7];
-        const isGym = state.gymDays.includes(wd.id);
-        const hasLog = day >= 23 && day <= 29;
-        calHtml += `
-          <div class="cal-cell ${day === state.selectedDayDom ? 'active' : ''}" onclick="selectCalDay(${day})">
-            <span>${day}</span>
-            <div class="cal-dots">
-              ${hasLog ? '<span style="width:4px;height:4px;border-radius:50%;background:var(--accent-forest);"></span>' : ''}
-              ${isGym ? '<span style="width:4px;height:4px;border-radius:50%;background:var(--accent-ochre);"></span>' : ''}
-            </div>
-          </div>
-        `;
-      }
-      calGrid.innerHTML = calHtml;
-
-      document.getElementById('cal-selected-title').textContent = `${state.selectedDayDom} Nov · Logged Entries`;
-      const dayEntries = (state.calendarEntries || []).filter(e => e.dom === state.selectedDayDom);
-      const calBox = document.getElementById('cal-day-entries');
-      if (dayEntries.length === 0) {
-        calBox.innerHTML = `<div style="font-size:12px;color:var(--text-secondary);">Total Intake: ${state.budgetKcal - 50} kcal · On Target</div>`;
-      } else {
-        calBox.innerHTML = dayEntries.map(e => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border:1px solid var(--border-hairline);border-radius:var(--radius-sm);background:var(--bg-app);">
-            <div>
-              <div style="font-size:13px;font-weight:500;">${escapeHtml(e.title)}</div>
-              <div class="mono" style="font-size:11px;color:var(--text-secondary);">${escapeHtml(e.time)} · ${escapeHtml(e.meta)}</div>
-            </div>
-            <span class="mono" style="font-size:13px;font-weight:500;${e.category === 'training' ? 'color:var(--accent-forest);' : ''}">${e.category === 'training' ? '-' : ''}${Number(e.kcal) || 0} kcal</span>
-          </div>
-        `).join('');
-      }
-
-      document.getElementById('prof-name').value = state.name || '';
-      document.getElementById('prof-gmail').value = state.gmail || '';
-      document.getElementById('prof-age').value = state.age;
-      document.getElementById('prof-weight').value = state.weight;
-      document.getElementById('prof-height').value = state.height;
-      document.getElementById('prof-goal').value = state.goalOffset;
-      document.getElementById('gender-btn-male').classList.toggle('selected', state.gender === 'male');
-      document.getElementById('gender-btn-female').classList.toggle('selected', state.gender === 'female');
-
-      document.getElementById('prof-days-count').textContent = `${state.gymDays.length} days/wk`;
-      document.getElementById('prof-days-grid').innerHTML = weekDays.map(d => {
-        const sel = state.gymDays.includes(d.id);
-        return `
-          <button type="button" class="day-toggle-btn ${sel ? 'selected' : ''}" onclick="toggleGymDay('${d.id}')">
-            <span>${d.th}</span>
-            <span style="font-size:9px;opacity:0.75;">${sel ? 'Gym' : 'Rest'}</span>
-          </button>
-        `;
-      }).join('');
-
-      document.getElementById('calc-bmr').textContent = state.bmr.toLocaleString();
-      document.getElementById('calc-tdee').textContent = state.tdee.toLocaleString();
-      document.getElementById('calc-budget').textContent = state.budgetKcal.toLocaleString();
-      document.getElementById('calc-hr').textContent = state.hrZone;
-    }
-
-    function toggleCheck(idx) {
-      state.checklist[idx].done = !state.checklist[idx].done;
-      saveState();
-      renderAll();
-    }
-
-    function selectCalDay(dom) {
-      state.selectedDayDom = dom;
-      renderAll();
-    }
-
-    function selectGender(g) {
-      state.gender = g;
-      renderAll();
-    }
-
-    function toggleGymDay(id) {
-      const idx = state.gymDays.indexOf(id);
-      if (idx >= 0) {
-        if (state.gymDays.length > 1) state.gymDays.splice(idx, 1);
-      } else {
-        state.gymDays.push(id);
-      }
-      renderAll();
-    }
-
-    function saveProfileSettings() {
-      state.name = document.getElementById('prof-name').value.trim() || state.name;
-      state.age = Number(document.getElementById('prof-age').value) || 30;
-      state.weight = Number(document.getElementById('prof-weight').value) || 75;
-      state.height = Number(document.getElementById('prof-height').value) || 175;
-      state.goalOffset = Number(document.getElementById('prof-goal').value) || 0;
-
-      const isMale = state.gender === 'male';
-      const bmr = isMale
-        ? Math.round(10 * state.weight + 6.25 * state.height - 5 * state.age + 5)
-        : Math.round(10 * state.weight + 6.25 * state.height - 5 * state.age - 161);
-
-      const multMap = { 1: 1.2, 2: 1.3, 3: 1.375, 4: 1.45, 5: 1.52, 6: 1.6, 7: 1.65 };
-      const mult = multMap[state.gymDays.length] || 1.45;
-      const tdee = Math.round(bmr * mult);
-      const budget = Math.max(1200, tdee + state.goalOffset);
-
-      state.bmr = bmr;
-      state.tdee = tdee;
-      state.budgetKcal = budget;
-      state.proTarget = Math.round(state.weight * (isMale ? 2.0 : 1.8));
-      state.fatTarget = Math.round((budget * 0.25) / 9);
-      state.carbTarget = Math.max(50, Math.round((budget - (state.proTarget * 4 + state.fatTarget * 9)) / 4));
-
-      const maxHr = 220 - state.age;
-      state.hrZone = `${Math.round(maxHr * 0.6)}–${Math.round(maxHr * 0.7)}`;
-
-      saveState();
-      renderAll();
-      switchView('ledger');
-    }
-
-    document.getElementById('add-water-btn').addEventListener('click', () => {
-      state.waterLiters = state.waterLiters >= 2.5 ? 0.25 : +(state.waterLiters + 0.25).toFixed(2);
-      saveState();
-      renderAll();
-    });
-
-    const backdrop = document.getElementById('sheet-backdrop');
-    const openBtn = document.getElementById('open-sheet-btn');
-    const closeBtn = document.getElementById('close-sheet-btn');
-    let entryType = 'photo';
-    let lastServerFood = {
-      name: 'ข้าวกะเพราอกไก่คลีน + ไข่ดาวน้ำ',
-      kcal: 460,
-      protein: 38,
-      carbs: 52,
-      fat: 10,
-      meta: 'P 38g · C 52g · F 10g'
-    };
-
-    function openSheetWithMode(mode) {
-      backdrop.classList.add('open');
-      setSheetMode(mode);
-    }
-
-    openBtn.addEventListener('click', () => openSheetWithMode('photo'));
-    closeBtn.addEventListener('click', () => backdrop.classList.remove('open'));
-    backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop) backdrop.classList.remove('open');
-    });
-
-    function setSheetMode(mode) {
-      entryType = mode;
-      document.querySelectorAll('.type-option[data-type]').forEach(b => {
-        b.classList.toggle('selected', b.dataset.type === mode);
-      });
-      document.getElementById('sheet-photo-panel').style.display = mode === 'photo' ? 'flex' : 'none';
-      document.getElementById('quick-log-form').style.display = mode !== 'photo' ? 'flex' : 'none';
-      document.getElementById('manual-macros-row').style.display = mode === 'meal' ? 'grid' : 'none';
-    }
-
-    // Client-Side Canvas Image Compressor (Reduces 8MB camera photo to ~120KB JPEG before uploading to Server & Google Drive)
-    function compressImageFile(file, maxDim = 1024, quality = 0.8) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxDim || h > maxDim) {
-              if (w > h) {
-                h = Math.round((h * maxDim) / w);
-                w = maxDim;
-              } else {
-                w = Math.round((w * maxDim) / h);
-                h = maxDim;
-              }
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = () => resolve(e.target.result);
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function uploadPhotoToServer(event) {
-      const file = event.target.files && event.target.files[0];
-      if (!file) return;
-      const rawKB = Math.max(150, Math.round(file.size / 1024));
-      const compressedBase64 = await compressImageFile(file);
-      await runServerAnalysis(compressedBase64, rawKB);
-    }
-
-    async function runServerAnalysis(base64Image, rawKB = 4200) {
-      const presetIndex = Number(document.getElementById('server-preset-select').value) || 0;
-      const portion = document.getElementById('server-portion-select').value || 'normal';
-      document.getElementById('srv-engine-tag').textContent = 'Analyzing on Server...';
-
-      const fallbackCatalog = [
-        { name: 'ข้าวกะเพราอกไก่คลีน + ไข่ดาวน้ำ', slug: 'ข้าวกะเพราอกไก่', kcal: 460, protein: 38, carbs: 52, fat: 10, advice: 'โปรตีนสูงไขมันต่ำ เหมาะกับมื้อหลังเวทในฟิตเนสคอนโด' },
-        { name: 'ข้าวมันไก่ต้มไม่หนัง + น้ำซุป', slug: 'ข้าวมันไก่ต้มไม่หนัง', kcal: 510, protein: 34, carbs: 62, fat: 12, advice: 'คาร์บเชิงซ้อนช่วยให้มีแรงยกเวท แนะนำจิ้มน้ำจิ้มแต่พอดี' },
-        { name: 'สลัดอกไก่ย่าง + ไข่ต้ม + น้ำสลัดงาญี่ปุ่น', slug: 'สลัดอกไก่ย่าง', kcal: 310, protein: 32, carbs: 16, fat: 12, advice: 'แคลอรีต่ำไฟเบอร์สูง เหมาะกับมื้อเย็นเพื่อลีนไขมัน' },
-        { name: 'สเต็กปลาแซลมอนย่าง + บรอกโคลีนึ่ง', slug: 'สเต็กปลาแซลมอน', kcal: 420, protein: 36, carbs: 14, fat: 22, advice: 'ได้กรดไขมันดี Omega-3 ช่วยลดการอักเสบของกล้ามเนื้อ' },
-        { name: 'เกาเหลาหมูสันในลูกชิ้น + ข้าวสวยครึ่งถ้วย', slug: 'เกาเหลาหมูสันใน', kcal: 390, protein: 30, carbs: 45, fat: 9, advice: 'ย่อยง่าย พลังงานสะอาด' },
-        { name: 'ข้าวอกไก่กระเทียม 7-11 + อกไก่นุ่ม 1 ซอง', slug: 'ข้าวอกไก่กระเทียม', kcal: 470, protein: 46, carbs: 54, fat: 7, advice: 'เซ็ตโปรตีนสูงยอดฮิต หาซื้อง่ายใต้คอนโด' }
-      ];
-
-      try {
-        const res = await fetch('/api/analyze-food', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            image: base64Image || '',
-            clientRawKB: rawKB,
-            presetIndex: base64Image ? null : presetIndex,
-            portion,
-            userEmail: state.gmail || 'boss.condo@gmail.com',
-            userName: state.name || 'Boss',
-            userGender: state.gender || 'male',
-            deviceName: document.getElementById('phone-frame').classList.contains('s24-ultra') ? 'Galaxy S24 Ultra' : 'iPhone 17 Air'
-          })
-        });
-        const data = await res.json();
-        if (data && data.ok) {
-          lastServerFood = data.food;
-          document.getElementById('srv-engine-tag').textContent = `Drive: ${data.driveFolder || data.processedBy}`;
-          document.getElementById('srv-name').textContent = data.food.name;
-          document.getElementById('srv-kcal').textContent = `${data.food.kcal} kcal`;
-          document.getElementById('srv-macros').textContent = data.food.meta;
-          document.getElementById('srv-advice').textContent = `File: ${data.fileName || ''} · ${data.food.advice}`;
-          return;
-        }
-      } catch (err) {}
-
-      // GitHub Pages Standalone Hybrid Engine Fallback
-      const base = fallbackCatalog[presetIndex % fallbackCatalog.length];
-      let p = base.protein, c = base.carbs, f = base.fat, kcal = base.kcal, suffix = '';
-      if (portion === 'lesscarb') {
-        c = Math.round(c * 0.55);
-        kcal = Math.round(p * 4 + c * 4 + f * 9);
-        suffix = ' (ข้าวน้อย)';
-      } else if (portion === 'extrapro') {
-        p = Math.round(p * 1.35);
-        kcal = Math.round(p * 4 + c * 4 + f * 9);
-        suffix = ' (พิเศษโปรตีน)';
-      }
-      const sexPrefix = state.gender === 'female' ? 'Female' : 'Male';
-      const emailPrefix = (state.gmail || 'user').split('@')[0];
-      const now = new Date();
-      const ym = now.toISOString().slice(0, 7);
-      const ymd = now.toISOString().slice(0, 10);
-      const folderPath = `/KILN_Food_Ledger_Photos/${sexPrefix}_${state.name || 'User'}_${emailPrefix}/${ym}/${ymd}/`;
-      const metaStr = `P ${p}g · C ${c}g · F ${f}g`;
-
-      lastServerFood = {
-        name: base.name + suffix,
-        kcal,
-        protein: p,
-        carbs: c,
-        fat: f,
-        meta: metaStr,
-        advice: base.advice
-      };
-      document.getElementById('srv-engine-tag').textContent = `Drive: ${folderPath}`;
-      document.getElementById('srv-name').textContent = lastServerFood.name;
-      document.getElementById('srv-kcal').textContent = `${kcal} kcal`;
-      document.getElementById('srv-macros').textContent = metaStr;
-      document.getElementById('srv-advice').textContent = base.advice;
-
-      // Also record to shared localStorage so monitor.html works on GitHub Pages
-      const ghScans = JSON.parse(localStorage.getItem('kiln_gh_scans_v1') || '[]');
-      ghScans.unshift({
-        id: 'SCN-' + (1004 + ghScans.length),
-        time: now.toLocaleTimeString('th-TH'),
-        client: `${state.gmail || 'boss.condo@gmail.com'} (GitHub Pages)`,
-        foodName: lastServerFood.name,
-        kcal,
-        macros: metaStr,
-        rawSizeKB: rawKB,
-        storedSizeKB: 128,
-        driveFolder: folderPath,
-        fileName: `SCN_${base.slug}_${kcal}kcal.jpg`
-      });
-      localStorage.setItem('kiln_gh_scans_v1', JSON.stringify(ghScans.slice(0, 30)));
-    }
-
-    function commitServerAnalyzedFood() {
-      const f = lastServerFood;
-      const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-
-      state.calendarEntries.unshift({
-        id: 'scn-' + Date.now(),
-        dom: 29,
-        time: nowTime,
-        category: 'nutrition',
-        period: 'evening',
-        title: f.name,
-        meta: f.meta,
-        kcal: f.kcal,
-        p: f.protein,
-        c: f.carbs,
-        f: f.fat
-      });
-
-      saveState();
-      renderAll();
-      backdrop.classList.remove('open');
-    }
-
-    document.getElementById('quick-log-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const title = document.getElementById('entry-title').value.trim();
-      const kcal = parseInt(document.getElementById('entry-kcal').value, 10) || 0;
-      const note = document.getElementById('entry-meta').value.trim();
-      const nowTime = new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
-
-      if (entryType === 'meal') {
-        const pInput = document.getElementById('entry-pro').value;
-        const cInput = document.getElementById('entry-carb').value;
-        const fInput = document.getElementById('entry-fat').value;
-
-        const p = pInput !== '' ? Number(pInput) : Math.round((kcal * 0.3) / 4);
-        const c = cInput !== '' ? Number(cInput) : Math.round((kcal * 0.45) / 4);
-        const f = fInput !== '' ? Number(fInput) : Math.round((kcal * 0.25) / 9);
-        const metaStr = note ? `${note} · P ${p}g · C ${c}g · F ${f}g` : `P ${p}g · C ${c}g · F ${f}g`;
-
-        state.calendarEntries.unshift({
-          id: 'man-' + Date.now(),
-          dom: 29,
-          time: nowTime,
-          category: 'nutrition',
-          period: 'evening',
-          title,
-          meta: metaStr,
-          kcal,
-          p,
-          c,
-          f
-        });
-      } else {
-        state.calendarEntries.unshift({
-          id: 'wrk-' + Date.now(),
-          dom: 29,
-          time: nowTime,
-          category: 'training',
-          period: 'training',
-          title,
-          meta: note || 'Realfit Smart Watch Session',
-          kcal,
-          p: 0,
-          c: 0,
-          f: 0
-        });
-      }
-
-      saveState();
-      renderAll();
-      e.target.reset();
-      backdrop.classList.remove('open');
-    });
-
-    function exportToGoogleCalendar() {
-      const title = encodeURIComponent(`KILN Ledger (${state.name}): ${state.intakeKcal}/${state.budgetKcal} kcal`);
-      const list = (state.calendarEntries || [])
-        .filter(e => e.dom === state.selectedDayDom)
-        .map(e => `• ${e.time} ${e.title} (${e.category === 'training' ? '-' : ''}${e.kcal} kcal - ${e.meta})`)
-        .join('\n');
-      const details = encodeURIComponent(
-        `KILN Daily Nutrition & Condo Movement (${state.gmail})\n` +
-        `Intake: ${state.intakeKcal} kcal | Realfit Burn: -${state.burnedKcal} kcal | Budget: ${state.budgetKcal} kcal\n` +
-        `Macros: Protein ${state.proEaten}g / Carbs ${state.carbEaten}g / Fat ${state.fatEaten}g\n\n` +
-        `Entries:\n${list}`
-      );
-      window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&details=${details}`, '_blank');
-    }
-
-    renderAll();
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
