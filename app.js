@@ -1019,7 +1019,9 @@ function renderAll() {
   // Realfit HR & Focus
   const dayId = getDayIdFromYmd(selectedYmd);
   const isGymDay = (state.gymDays || []).includes(dayId);
-  document.getElementById('today-focus-label').textContent = isGymDay ? 'Condo Gym' : 'Active Rest';
+  document.getElementById('today-focus-label').textContent = dayTotals.burnedKcal > 0
+    ? 'Workout Done'
+    : (isGymDay ? 'Condo Gym' : 'Active Rest');
   document.getElementById('realfit-zone-label').textContent = `${state.hrZone} bpm`;
   document.getElementById('realfit-burn-sub').textContent = dayTotals.burnedKcal > 0
     ? `Zone 2 · -${dayTotals.burnedKcal.toLocaleString()} kcal`
